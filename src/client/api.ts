@@ -3,6 +3,8 @@ import type {
   PullRequestSummary,
   PrDifferences,
   FileContent,
+  CommentThread,
+  CommentLocation,
 } from "@/src/shared/types";
 
 async function getJson<T>(url: string): Promise<T> {
@@ -37,5 +39,50 @@ export function fetchFile(
   return getJson(
     `/api/repos/${encodeURIComponent(repo)}/pulls/${encodeURIComponent(prId)}/file` +
       `?path=${encodeURIComponent(path)}&commit=${encodeURIComponent(commit)}`,
+  );
+}
+
+export function fetchComments(repo: string, prId: string): Promise<{ threads: CommentThread[] }> {
+  return getJson(
+    `/api/repos/${encodeURIComponent(repo)}/pulls/${encodeURIComponent(prId)}/comments`,
+  );
+}
+
+async function postJson(url: string, payload: unknown): Promise<void> {
+  const res = await fetch(url, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) {
+    const body = (await res.json().catch(() => ({}))) as { error?: string };
+    throw new Error(body.error ?? `投稿に失敗しました (${res.status})`);
+  }
+}
+
+export function postComment(
+  repo: string,
+  prId: string,
+  payload: {
+    content: string;
+    beforeCommitId: string;
+    afterCommitId: string;
+    location?: CommentLocation;
+  },
+): Promise<void> {
+  return postJson(
+    `/api/repos/${encodeURIComponent(repo)}/pulls/${encodeURIComponent(prId)}/comments`,
+    payload,
+  );
+}
+
+export function postReply(
+  repo: string,
+  prId: string,
+  payload: { inReplyTo: string; content: string },
+): Promise<void> {
+  return postJson(
+    `/api/repos/${encodeURIComponent(repo)}/pulls/${encodeURIComponent(prId)}/comments/reply`,
+    payload,
   );
 }

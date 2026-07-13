@@ -3,8 +3,9 @@
 import { use, useState } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
-import { fetchDifferences } from "@/src/client/api";
+import { fetchDifferences, fetchComments } from "@/src/client/api";
 import { FileDiffPanel } from "@/src/client/FileDiffPanel";
+import { CommentsPanel } from "@/src/client/CommentsPanel";
 
 export default function PrDetailPage({
   params,
@@ -15,6 +16,10 @@ export default function PrDetailPage({
   const { data, isPending, error } = useQuery({
     queryKey: ["diffs", repo, prId],
     queryFn: () => fetchDifferences(repo, prId),
+  });
+  const commentsQ = useQuery({
+    queryKey: ["comments", repo, prId],
+    queryFn: () => fetchComments(repo, prId),
   });
   const [selected, setSelected] = useState<string | null>(null);
 
@@ -57,6 +62,15 @@ export default function PrDetailPage({
           <p>ファイルを選択してください。</p>
         )}
       </section>
+      {commentsQ.data ? (
+        <CommentsPanel
+          repo={repo}
+          prId={prId}
+          threads={commentsQ.data.threads}
+          beforeCommit={data.beforeCommit}
+          afterCommit={data.afterCommit}
+        />
+      ) : null}
     </main>
   );
 }
