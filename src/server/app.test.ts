@@ -78,6 +78,20 @@ describe("GET /api/repos/:repo/pulls", () => {
   });
 });
 
+describe("GET /api/repos/:repo/pulls/:prId", () => {
+  it("PR 詳細を JSON で返す", async () => {
+    ccMock.on(GetPullRequestCommand).resolves({
+      pullRequest: { pullRequestId: "1", title: "Fix bug", pullRequestStatus: "OPEN" },
+    });
+
+    const res = await app.request("/api/repos/repo-a/pulls/1");
+
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.pullRequest.title).toBe("Fix bug");
+  });
+});
+
 describe("GET /api/repos/:repo/pulls/:prId/differences", () => {
   it("commit 対と変更ファイル一覧を返す", async () => {
     ccMock.on(GetPullRequestCommand).resolves({

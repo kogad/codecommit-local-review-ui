@@ -5,7 +5,7 @@ import {
   ListPullRequestsCommand,
   GetPullRequestCommand,
 } from "@aws-sdk/client-codecommit";
-import { listOpenPullRequests } from "./pulls";
+import { listOpenPullRequests, getPullRequest } from "./pulls";
 
 const ccMock = mockClient(CodeCommitClient);
 
@@ -51,5 +51,33 @@ describe("listOpenPullRequests", () => {
     const result = await listOpenPullRequests(new CodeCommitClient({}), "repo-a");
 
     expect(result).toHaveLength(2);
+  });
+});
+
+describe("getPullRequest", () => {
+  it("単一 PR を PullRequestSummary で返す", async () => {
+    ccMock.on(GetPullRequestCommand, { pullRequestId: "1" }).resolves({
+      pullRequest: {
+        pullRequestId: "1",
+        title: "Fix bug",
+        authorArn: "arn:aws:iam::111:user/alice",
+        pullRequestStatus: "OPEN",
+        pullRequestTargets: [
+          { sourceReference: "refs/heads/feature", destinationReference: "refs/heads/main" },
+        ],
+      },
+    });
+
+    const result = await getPullRequest(new CodeCommitClient({}), "1");
+
+    expect(result).toEqual({
+      pullRequestId: "1",
+      title: "Fix bug",
+      authorArn: "arn:aws:iam::111:user/alice",
+      pullRequestStatus: "OPEN",
+      sourceReference: "refs/heads/feature",
+      destinationReference: "refs/heads/main",
+      creationDate: undefined,
+    });
   });
 });
