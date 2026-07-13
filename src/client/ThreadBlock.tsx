@@ -39,7 +39,15 @@ export function ThreadBlock({
           }
         }}
       >
-        <input value={text} onChange={(e) => setText(e.target.value)} placeholder="返信" />
+        <input
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          placeholder="返信"
+          onKeyDown={(e) => {
+            // Enter（日本語変換の確定含む）でフォーム送信しない。送信はボタンのみ。
+            if (e.key === "Enter") e.preventDefault();
+          }}
+        />
         <button className="gh-btn" type="submit" disabled={disabled}>
           返信
         </button>
