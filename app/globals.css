@@ -264,6 +264,13 @@ textarea {
   min-width: 0;
 }
 
+.diff-toolbar {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
 /* ---- 差分カード ---- */
 .diff-card {
   border: 1px solid var(--border);

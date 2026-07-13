@@ -1,0 +1,114 @@
+"use client";
+
+import { useQuery } from "@tanstack/react-query";
+import type { DiffModeEnum } from "@git-diff-view/react";
+import { fetchFile } from "./api";
+import { GitHubDiff, useGitHubDiffFile } from "./GitHubDiff";
+import type { ChangedFile, CommentThread, FileContent } from "../shared/types";
+import type { UiTheme } from "./useSystemTheme";
+
+export function fileAnchorId(path: string): string {
+  return `file-${encodeURIComponent(path)}`;
+}
+
+function textOf(content: FileContent | undefined, needed: boolean): string | null {
+  if (!needed) return ""; // A/D で存在しない側は空ファイル扱い
+  if (!content) return null; // 未ロード
+  return content.kind === "text" ? content.content : null;
+}
+
+export function DiffFileCard({
+  repo,
+  prId,
+  file,
+  beforeCommit,
+  afterCommit,
+  threads,
+  mode,
+  theme,
+  collapsed,
+  onToggle,
+}: {
+  repo: string;
+  prId: string;
+  file: ChangedFile;
+  beforeCommit: string;
+  afterCommit: string;
+  threads: CommentThread[];
+  mode: DiffModeEnum;
+  theme: UiTheme;
+  collapsed: boolean;
+  onToggle: () => void;
+}) {
+  const needBefore = file.changeType !== "A"; // 追加ファイルは before 無し
+  const needAfter = file.changeType !== "D"; // 削除ファイルは after 無し
+
+  // 折畳中は GetFile を呼ばない（memo の「開いたときだけ取得」を折畳/展開で実現）。
+  const beforeQ = useQuery({
+    queryKey: ["file", repo, prId, file.path, beforeCommit],
+    queryFn: () => fetchFile(repo, prId, file.path, beforeCommit),
+    enabled: !collapsed && needBefore,
+  });
+  const afterQ = useQuery({
+    queryKey: ["file", repo, prId, file.path, afterCommit],
+    queryFn: () => fetchFile(repo, prId, file.path, afterCommit),
+    enabled: !collapsed && needAfter,
+  });
+
+  const beforeText = textOf(beforeQ.data, needBefore);
+  const afterText = textOf(afterQ.data, needAfter);
+  const diffFile = useGitHubDiffFile(file.path, beforeText, afterText, theme);
+
+  const loading =
+    !collapsed && ((needBefore && beforeQ.isPending) || (needAfter && afterQ.isPending));
+  const err = beforeQ.error ?? afterQ.error;
+  const unrenderable =
+    (beforeQ.data && beforeQ.data.kind !== "text") || (afterQ.data && afterQ.data.kind !== "text");
+  const binary = beforeQ.data?.kind === "binary" || afterQ.data?.kind === "binary";
+
+  return (
+    <div className={collapsed ? "diff-card collapsed" : "diff-card"} id={fileAnchorId(file.path)}>
+      <div className="diff-card-header">
+        <button type="button" className="fold-btn" onClick={onToggle}>
+          {collapsed ? "▸" : "▾"}
+        </button>
+        <span className={`change-badge ${file.changeType}`}>{file.changeType}</span>
+        <span className="path">{file.path}</span>
+        <span className="spacer" />
+        {diffFile && !collapsed ? (
+          <>
+            <span className="additions">+{diffFile.additionLength}</span>
+            <span className="deletions">−{diffFile.deletionLength}</span>
+          </>
+        ) : null}
+      </div>
+      {collapsed ? null : (
+        <div className="diff-card-body">
+          {loading ? <p className="diff-card-note">ファイルを読み込み中…</p> : null}
+          {err ? (
+            <p className="diff-card-note error-text">エラー: {(err as Error).message}</p>
+          ) : null}
+          {unrenderable ? (
+            <p className="diff-card-note">
+              {binary ? "バイナリファイル" : "大きすぎるファイル（6MiB超）"}
+              のため差分は表示しません（変更あり）。
+            </p>
+          ) : null}
+          {!loading && !err && !unrenderable && diffFile ? (
+            <GitHubDiff
+              repo={repo}
+              prId={prId}
+              filePath={file.path}
+              diffFile={diffFile}
+              threads={threads}
+              mode={mode}
+              theme={theme}
+              beforeCommit={beforeCommit}
+              afterCommit={afterCommit}
+            />
+          ) : null}
+        </div>
+      )}
+    </div>
+  );
+}

@@ -26,6 +26,13 @@ export function fetchPulls(repo: string): Promise<{ pullRequests: PullRequestSum
   return getJson(`/api/repos/${encodeURIComponent(repo)}/pulls`);
 }
 
+export function fetchPull(
+  repo: string,
+  prId: string,
+): Promise<{ pullRequest: PullRequestSummary }> {
+  return getJson(`/api/repos/${encodeURIComponent(repo)}/pulls/${encodeURIComponent(prId)}`);
+}
+
 export function fetchDifferences(repo: string, prId: string): Promise<PrDifferences> {
   return getJson(
     `/api/repos/${encodeURIComponent(repo)}/pulls/${encodeURIComponent(prId)}/differences`,
