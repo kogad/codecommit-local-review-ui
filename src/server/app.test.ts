@@ -11,6 +11,8 @@ import {
   GetCommentsForPullRequestCommand,
   PostCommentForPullRequestCommand,
   PostCommentReplyCommand,
+  GetPullRequestApprovalStatesCommand,
+  UpdatePullRequestApprovalStateCommand,
 } from "@aws-sdk/client-codecommit";
 import { app } from "./app";
 import { AUTH_ERROR_MESSAGE } from "./domain/errors";
@@ -161,6 +163,53 @@ describe("comments routes", () => {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ beforeCommitId: "d", afterCommitId: "s" }),
+    });
+    expect(res.status).toBe(400);
+  });
+});
+
+describe("approval routes", () => {
+  it("GET は承認状態を返す", async () => {
+    ccMock.on(GetPullRequestCommand).resolves({ pullRequest: { revisionId: "r" } });
+    ccMock.on(GetPullRequestApprovalStatesCommand).resolves({ approvals: [] });
+    const res = await app.request("/api/repos/repo-a/pulls/1/approval");
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.revisionId).toBe("r");
+    expect(body.approvals).toEqual([]);
+  });
+
+  it("POST APPROVE は 200", async () => {
+    ccMock.on(GetPullRequestCommand).resolves({ pullRequest: { revisionId: "r" } });
+    ccMock.on(UpdatePullRequestApprovalStateCommand).resolves({});
+    const res = await app.request("/api/repos/repo-a/pulls/1/approval", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ approvalState: "APPROVE" }),
+    });
+    expect(res.status).toBe(200);
+  });
+
+  it("自PR承認エラーは 409 と案内", async () => {
+    ccMock.on(GetPullRequestCommand).resolves({ pullRequest: { revisionId: "r" } });
+    const err = new Error("author");
+    err.name = "PullRequestCannotBeApprovedByAuthorException";
+    ccMock.on(UpdatePullRequestApprovalStateCommand).rejects(err);
+    const res = await app.request("/api/repos/repo-a/pulls/1/approval", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ approvalState: "APPROVE" }),
+    });
+    expect(res.status).toBe(409);
+    const body = await res.json();
+    expect(body.error).toContain("承認できません");
+  });
+
+  it("不正な approvalState は 400", async () => {
+    const res = await app.request("/api/repos/repo-a/pulls/1/approval", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ approvalState: "MAYBE" }),
     });
     expect(res.status).toBe(400);
   });

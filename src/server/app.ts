@@ -5,7 +5,9 @@ import { listOpenPullRequests } from "./codecommit/pulls";
 import { getPullRequestDifferences } from "./codecommit/differences";
 import { getFileContent } from "./codecommit/file";
 import { getComments, postComment, postReply } from "./codecommit/comments";
+import { getApprovalState, setApprovalState } from "./codecommit/approval";
 import { isAuthError, AUTH_ERROR_MESSAGE } from "./domain/errors";
+import { describeApprovalError } from "./domain/approval-error";
 
 export const app = new Hono().basePath("/api");
 
@@ -70,6 +72,28 @@ app.post("/repos/:repo/pulls/:prId/comments/reply", async (c) => {
   }
   await postReply(getCodeCommitClient(), { inReplyTo: body.inReplyTo, content: body.content });
   return c.json({ ok: true }, 201);
+});
+
+app.get("/repos/:repo/pulls/:prId/approval", async (c) => {
+  const prId = c.req.param("prId");
+  const info = await getApprovalState(getCodeCommitClient(), prId);
+  return c.json(info);
+});
+
+app.post("/repos/:repo/pulls/:prId/approval", async (c) => {
+  const prId = c.req.param("prId");
+  const body = await c.req.json();
+  if (body.approvalState !== "APPROVE" && body.approvalState !== "REVOKE") {
+    return c.json({ error: "approvalState は APPROVE か REVOKE を指定してください" }, 400);
+  }
+  try {
+    await setApprovalState(getCodeCommitClient(), prId, body.approvalState);
+  } catch (err) {
+    const known = describeApprovalError(err);
+    if (known) return c.json({ error: known.message }, known.status);
+    throw err;
+  }
+  return c.json({ ok: true });
 });
 
 app.onError((err, c) => {
