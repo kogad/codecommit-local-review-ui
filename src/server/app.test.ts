@@ -6,6 +6,8 @@ import {
   GetRepositoryCommand,
   ListPullRequestsCommand,
   GetPullRequestCommand,
+  GetDifferencesCommand,
+  GetFileCommand,
 } from "@aws-sdk/client-codecommit";
 import { app } from "./app";
 import { AUTH_ERROR_MESSAGE } from "./domain/errors";
@@ -68,5 +70,49 @@ describe("GET /api/repos/:repo/pulls", () => {
         pullRequestStatus: "OPEN",
       }),
     ).toHaveLength(1);
+  });
+});
+
+describe("GET /api/repos/:repo/pulls/:prId/differences", () => {
+  it("commit 対と変更ファイル一覧を返す", async () => {
+    ccMock.on(GetPullRequestCommand).resolves({
+      pullRequest: { pullRequestTargets: [{ destinationCommit: "d", sourceCommit: "s" }] },
+    });
+    ccMock.on(GetDifferencesCommand).resolves({
+      differences: [
+        {
+          beforeBlob: { blobId: "b", path: "README.md" },
+          afterBlob: { blobId: "a", path: "README.md" },
+          changeType: "M",
+        },
+      ],
+    });
+
+    const res = await app.request("/api/repos/repo-a/pulls/1/differences");
+
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.beforeCommit).toBe("d");
+    expect(body.afterCommit).toBe("s");
+    expect(body.files[0].path).toBe("README.md");
+  });
+});
+
+describe("GET /api/repos/:repo/pulls/:prId/file", () => {
+  it("path と commit を指定してテキスト内容を返す", async () => {
+    ccMock.on(GetFileCommand).resolves({
+      fileContent: new TextEncoder().encode("hi\n"),
+    });
+
+    const res = await app.request("/api/repos/repo-a/pulls/1/file?path=README.md&commit=s");
+
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body).toEqual({ kind: "text", path: "README.md", content: "hi\n" });
+  });
+
+  it("path か commit が無ければ 400", async () => {
+    const res = await app.request("/api/repos/repo-a/pulls/1/file?path=README.md");
+    expect(res.status).toBe(400);
   });
 });
