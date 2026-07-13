@@ -1,0 +1,52 @@
+import { describe, it, expect, beforeEach } from "vitest";
+import { mockClient } from "aws-sdk-client-mock";
+import {
+  CodeCommitClient,
+  ListRepositoriesCommand,
+  GetRepositoryCommand,
+  ListPullRequestsCommand,
+  GetPullRequestCommand,
+} from "@aws-sdk/client-codecommit";
+import { app } from "./app";
+
+const ccMock = mockClient(CodeCommitClient);
+
+beforeEach(() => ccMock.reset());
+
+describe("GET /api/repos", () => {
+  it("リポジトリ一覧を JSON で返す", async () => {
+    ccMock.on(ListRepositoriesCommand).resolves({ repositories: [{ repositoryName: "repo-a" }] });
+    ccMock.on(GetRepositoryCommand).resolves({ repositoryMetadata: { defaultBranch: "main" } });
+
+    const res = await app.request("/api/repos");
+
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.repositories[0].repositoryName).toBe("repo-a");
+  });
+
+  it("認証失効エラーは 401 と code:AUTH を返す", async () => {
+    const err = new Error("token expired");
+    err.name = "ExpiredTokenException";
+    ccMock.on(ListRepositoriesCommand).rejects(err);
+
+    const res = await app.request("/api/repos");
+
+    expect(res.status).toBe(401);
+    const body = await res.json();
+    expect(body.code).toBe("AUTH");
+  });
+});
+
+describe("GET /api/repos/:repo/pulls", () => {
+  it("PR一覧を JSON で返す", async () => {
+    ccMock.on(ListPullRequestsCommand).resolves({ pullRequestIds: ["1"] });
+    ccMock.on(GetPullRequestCommand).resolves({ pullRequest: { pullRequestId: "1", title: "t" } });
+
+    const res = await app.request("/api/repos/repo-a/pulls");
+
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.pullRequests[0].pullRequestId).toBe("1");
+  });
+});
