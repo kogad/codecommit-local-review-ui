@@ -50,7 +50,10 @@ export function CommentsPanel({
           key={`${t.location!.relativeFileVersion}:${t.location!.filePath}:${t.location!.filePosition}:${t.comments[0]?.commentId}`}
           label={`${t.location!.filePath} : ${t.location!.relativeFileVersion} ${t.location!.filePosition}行目`}
           thread={t}
-          onReply={(content) => reply.mutate({ inReplyTo: t.comments[0].commentId, content })}
+          onReply={(content) => {
+            const rootId = t.comments[0]?.commentId;
+            if (rootId) reply.mutate({ inReplyTo: rootId, content });
+          }}
         />
       ))}
 
@@ -60,7 +63,10 @@ export function CommentsPanel({
           key={t.comments[0]?.commentId}
           label="PR全体"
           thread={t}
-          onReply={(content) => reply.mutate({ inReplyTo: t.comments[0].commentId, content })}
+          onReply={(content) => {
+            const rootId = t.comments[0]?.commentId;
+            if (rootId) reply.mutate({ inReplyTo: rootId, content });
+          }}
         />
       ))}
 
