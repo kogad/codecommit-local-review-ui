@@ -14,3 +14,23 @@ export type PullRequestSummary = {
   destinationReference?: string;
   creationDate?: string;
 };
+
+export type ChangeType = "A" | "M" | "D";
+
+export type ChangedFile = {
+  path: string;
+  changeType: ChangeType;
+  beforeBlobId?: string;
+  afterBlobId?: string;
+};
+
+export type PrDifferences = {
+  beforeCommit: string;
+  afterCommit: string;
+  files: ChangedFile[];
+};
+
+export type FileContent =
+  | { kind: "text"; path: string; content: string }
+  | { kind: "binary"; path: string }
+  | { kind: "too-large"; path: string };
