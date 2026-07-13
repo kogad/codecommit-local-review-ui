@@ -34,3 +34,26 @@ export type FileContent =
   | { kind: "text"; path: string; content: string }
   | { kind: "binary"; path: string }
   | { kind: "too-large"; path: string };
+
+export type DiffSide = "original" | "modified";
+export type RelativeFileVersion = "BEFORE" | "AFTER";
+
+export type CommentLocation = {
+  filePath: string;
+  filePosition: number;
+  relativeFileVersion: RelativeFileVersion;
+};
+
+export type PrComment = {
+  commentId: string;
+  content: string;
+  authorArn?: string;
+  inReplyTo?: string;
+};
+
+export type CommentThread = {
+  location?: CommentLocation;
+  beforeCommitId?: string;
+  afterCommitId?: string;
+  comments: PrComment[];
+};
