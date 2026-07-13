@@ -1,4 +1,9 @@
-import type { RepoSummary, PullRequestSummary } from "@/src/shared/types";
+import type {
+  RepoSummary,
+  PullRequestSummary,
+  PrDifferences,
+  FileContent,
+} from "@/src/shared/types";
 
 async function getJson<T>(url: string): Promise<T> {
   const res = await fetch(url);
@@ -15,4 +20,22 @@ export function fetchRepos(): Promise<{ repositories: RepoSummary[] }> {
 
 export function fetchPulls(repo: string): Promise<{ pullRequests: PullRequestSummary[] }> {
   return getJson(`/api/repos/${encodeURIComponent(repo)}/pulls`);
+}
+
+export function fetchDifferences(repo: string, prId: string): Promise<PrDifferences> {
+  return getJson(
+    `/api/repos/${encodeURIComponent(repo)}/pulls/${encodeURIComponent(prId)}/differences`,
+  );
+}
+
+export function fetchFile(
+  repo: string,
+  prId: string,
+  path: string,
+  commit: string,
+): Promise<FileContent> {
+  return getJson(
+    `/api/repos/${encodeURIComponent(repo)}/pulls/${encodeURIComponent(prId)}/file` +
+      `?path=${encodeURIComponent(path)}&commit=${encodeURIComponent(commit)}`,
+  );
 }

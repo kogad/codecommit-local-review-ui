@@ -27,7 +27,13 @@ export default function PullsPage({ params }: { params: Promise<{ repo: string }
         <ul>
           {data!.pullRequests.map((pr) => (
             <li key={pr.pullRequestId}>
-              #{pr.pullRequestId} {pr.title}
+              <Link
+                href={`/repos/${encodeURIComponent(repo)}/pulls/${encodeURIComponent(
+                  pr.pullRequestId,
+                )}`}
+              >
+                #{pr.pullRequestId} {pr.title}
+              </Link>
               {pr.destinationReference ? ` → ${pr.destinationReference}` : ""}
             </li>
           ))}
