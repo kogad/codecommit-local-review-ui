@@ -5,6 +5,8 @@ import type {
   FileContent,
   CommentThread,
   CommentLocation,
+  ApprovalInfo,
+  ApprovalStateValue,
 } from "@/src/shared/types";
 
 async function getJson<T>(url: string): Promise<T> {
@@ -84,5 +86,22 @@ export function postReply(
   return postJson(
     `/api/repos/${encodeURIComponent(repo)}/pulls/${encodeURIComponent(prId)}/comments/reply`,
     payload,
+  );
+}
+
+export function fetchApproval(repo: string, prId: string): Promise<ApprovalInfo> {
+  return getJson(
+    `/api/repos/${encodeURIComponent(repo)}/pulls/${encodeURIComponent(prId)}/approval`,
+  );
+}
+
+export function setApproval(
+  repo: string,
+  prId: string,
+  approvalState: ApprovalStateValue,
+): Promise<void> {
+  return postJson(
+    `/api/repos/${encodeURIComponent(repo)}/pulls/${encodeURIComponent(prId)}/approval`,
+    { approvalState },
   );
 }

@@ -6,6 +6,7 @@ import { useQuery } from "@tanstack/react-query";
 import { fetchDifferences, fetchComments } from "@/src/client/api";
 import { FileDiffPanel } from "@/src/client/FileDiffPanel";
 import { CommentsPanel } from "@/src/client/CommentsPanel";
+import { ApprovalBar } from "@/src/client/ApprovalBar";
 
 export default function PrDetailPage({
   params,
@@ -29,49 +30,52 @@ export default function PrDetailPage({
   const current = data.files.find((f) => f.path === selected) ?? null;
 
   return (
-    <main style={{ display: "flex", gap: "1rem", alignItems: "flex-start" }}>
-      <nav style={{ minWidth: "18rem" }}>
-        <p>
-          <Link href={`/repos/${encodeURIComponent(repo)}/pulls`}>← PR一覧</Link>
-        </p>
-        <h2>変更ファイル ({data.files.length})</h2>
-        {data.files.length === 0 ? (
-          <p>変更ファイルはありません。</p>
-        ) : (
-          <ul>
-            {data.files.map((f) => (
-              <li key={f.path}>
-                <button type="button" onClick={() => setSelected(f.path)}>
-                  [{f.changeType}] {f.path}
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-      </nav>
-      <section style={{ flex: 1 }}>
-        {current ? (
-          <FileDiffPanel
+    <div>
+      <p>
+        <Link href={`/repos/${encodeURIComponent(repo)}/pulls`}>← PR一覧</Link>
+      </p>
+      <ApprovalBar repo={repo} prId={prId} />
+      <main style={{ display: "flex", gap: "1rem", alignItems: "flex-start" }}>
+        <nav style={{ minWidth: "18rem" }}>
+          <h2>変更ファイル ({data.files.length})</h2>
+          {data.files.length === 0 ? (
+            <p>変更ファイルはありません。</p>
+          ) : (
+            <ul>
+              {data.files.map((f) => (
+                <li key={f.path}>
+                  <button type="button" onClick={() => setSelected(f.path)}>
+                    [{f.changeType}] {f.path}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </nav>
+        <section style={{ flex: 1 }}>
+          {current ? (
+            <FileDiffPanel
+              repo={repo}
+              prId={prId}
+              file={current}
+              beforeCommit={data.beforeCommit}
+              afterCommit={data.afterCommit}
+              threads={commentsQ.data?.threads ?? []}
+            />
+          ) : (
+            <p>ファイルを選択してください。</p>
+          )}
+        </section>
+        {commentsQ.data ? (
+          <CommentsPanel
             repo={repo}
             prId={prId}
-            file={current}
+            threads={commentsQ.data.threads}
             beforeCommit={data.beforeCommit}
             afterCommit={data.afterCommit}
-            threads={commentsQ.data?.threads ?? []}
           />
-        ) : (
-          <p>ファイルを選択してください。</p>
-        )}
-      </section>
-      {commentsQ.data ? (
-        <CommentsPanel
-          repo={repo}
-          prId={prId}
-          threads={commentsQ.data.threads}
-          beforeCommit={data.beforeCommit}
-          afterCommit={data.afterCommit}
-        />
-      ) : null}
-    </main>
+        ) : null}
+      </main>
+    </div>
   );
 }
