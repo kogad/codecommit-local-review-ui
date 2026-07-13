@@ -1,3 +1,367 @@
-.comment-line-marker {
-  background: rgba(255, 213, 0, 0.18);
+/* GitHub Primer 風デザイントークン（ライト既定 + システム追従ダーク） */
+:root {
+  --bg-canvas: #ffffff;
+  --bg-inset: #f6f8fa;
+  --fg: #1f2328;
+  --fg-muted: #59636e;
+  --border: #d1d9e0;
+  --accent: #0969da;
+  --open-bg: #1f883d;
+  --danger: #d1242f;
+  --branch-bg: #ddf4ff;
+  --marker-bg: rgba(255, 213, 0, 0.18);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg-canvas: #0d1117;
+    --bg-inset: #161b22;
+    --fg: #e6edf3;
+    --fg-muted: #9198a1;
+    --border: #30363d;
+    --accent: #4493f8;
+    --open-bg: #238636;
+    --danger: #f85149;
+    --branch-bg: rgba(56, 139, 253, 0.15);
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg-canvas);
+  color: var(--fg);
+  font-family:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif,
+    "Apple Color Emoji", "Segoe UI Emoji";
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+}
+a:hover {
+  text-decoration: underline;
+}
+
+input,
+textarea,
+select {
+  background: var(--bg-canvas);
+  color: var(--fg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 5px 12px;
+  font-size: 14px;
+  font-family: inherit;
+}
+textarea {
+  width: 100%;
+  resize: vertical;
+}
+
+/* ---- 共通部品 ---- */
+.gh-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 24px;
+  background: var(--bg-inset);
+  border-bottom: 1px solid var(--border);
+}
+.gh-header .brand {
+  color: var(--fg);
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.container {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+.gh-btn {
+  display: inline-block;
+  padding: 3px 12px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 20px;
+  color: var(--fg);
+  background: var(--bg-inset);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  cursor: pointer;
+}
+.gh-btn:hover {
+  border-color: var(--fg-muted);
+}
+.gh-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.gh-btn.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.gh-badge {
+  display: inline-block;
+  padding: 0 10px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 22px;
+  border-radius: 2em;
+}
+.gh-badge-open {
+  background: var(--open-bg);
+  color: #fff;
+}
+
+.change-badge {
+  display: inline-block;
+  min-width: 1.4em;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 600;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  color: var(--fg-muted);
+}
+.change-badge.A {
+  color: var(--open-bg);
+}
+.change-badge.D {
+  color: var(--danger);
+}
+
+.branch-label {
+  font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
+  font-size: 12px;
+  color: var(--accent);
+  background: var(--branch-bg);
+  border-radius: 6px;
+  padding: 0 6px;
+}
+
+.additions {
+  color: var(--open-bg);
+  font-weight: 600;
+}
+.deletions {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+/* ---- 一覧 ---- */
+.gh-list {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.gh-list-row {
+  padding: 10px 16px;
+  border-top: 1px solid var(--border);
+}
+.gh-list-row:first-child {
+  border-top: none;
+}
+.gh-list-row:hover {
+  background: var(--bg-inset);
+}
+.gh-list-row .title {
+  font-weight: 600;
+  font-size: 15px;
+}
+.gh-list-row .meta {
+  color: var(--fg-muted);
+  font-size: 12px;
+  margin-top: 2px;
+}
+
+/* ---- PR 詳細 ---- */
+.pr-title {
+  font-size: 24px;
+  font-weight: 400;
+  margin: 0 0 4px;
+}
+.pr-title .pr-number {
+  color: var(--fg-muted);
+  font-weight: 300;
+}
+.pr-meta {
+  color: var(--fg-muted);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.pr-header {
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.approval-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.error-text {
+  color: var(--danger);
+}
+
+.banner-error {
+  border: 1px solid var(--danger);
+  color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 8%, var(--bg-canvas));
+  border-radius: 6px;
+  padding: 8px 12px;
+  margin-bottom: 16px;
+}
+
+.pr-layout {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+}
+.file-tree {
+  position: sticky;
+  top: 64px;
+  min-width: 220px;
+  max-width: 280px;
+  font-size: 12px;
+}
+.file-tree ul {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+}
+.file-tree li {
+  margin: 2px 0;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.file-tree a {
+  font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
+  word-break: break-all;
+}
+.diff-column {
+  flex: 1;
+  min-width: 0;
+}
+
+/* ---- 差分カード ---- */
+.diff-card {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  margin-bottom: 16px;
+  overflow: hidden;
+}
+.diff-card-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: var(--bg-inset);
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+.diff-card-header .path {
+  font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
+  font-weight: 600;
+  word-break: break-all;
+}
+.diff-card-header .spacer {
+  flex: 1;
+}
+.diff-card.collapsed .diff-card-header {
+  border-bottom: none;
+}
+.diff-card-body {
+  overflow-x: auto;
+}
+.diff-card-note {
+  padding: 12px;
+  color: var(--fg-muted);
+}
+.fold-btn {
+  background: none;
+  border: none;
+  color: var(--fg-muted);
+  cursor: pointer;
+  font-size: 12px;
+  padding: 0 2px;
+}
+
+/* ---- コメントスレッド（行直下 / 会話） ---- */
+.thread {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg-canvas);
+  margin: 8px 12px;
+  font-size: 13px;
+}
+.thread-meta {
+  padding: 6px 10px;
+  background: var(--bg-inset);
+  border-bottom: 1px solid var(--border);
+  color: var(--fg-muted);
+  font-size: 12px;
+  border-radius: 6px 6px 0 0;
+}
+.thread-comment {
+  padding: 8px 10px;
+  border-top: 1px solid var(--border);
+  white-space: pre-wrap;
+}
+.thread-comment:first-of-type {
+  border-top: none;
+}
+.thread-comment.reply {
+  padding-left: 24px;
+}
+.thread-form {
+  display: flex;
+  gap: 8px;
+  padding: 8px 10px;
+  border-top: 1px solid var(--border);
+}
+.thread-form input {
+  flex: 1;
+}
+
+.widget-form {
+  padding: 8px 12px;
+  background: var(--bg-inset);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.widget-form .row {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+.conversation {
+  margin-top: 24px;
+}
+.conversation h2 {
+  font-size: 16px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 8px;
 }

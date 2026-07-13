@@ -1,5 +1,6 @@
 import "./globals.css";
 import type { ReactNode } from "react";
+import Link from "next/link";
 import { Providers } from "@/src/client/providers";
 
 export const metadata = {
@@ -10,7 +11,14 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="ja">
       <body>
-        <Providers>{children}</Providers>
+        <Providers>
+          <header className="gh-header">
+            <Link href="/" className="brand">
+              CodeCommit Review
+            </Link>
+          </header>
+          {children}
+        </Providers>
       </body>
     </html>
   );
