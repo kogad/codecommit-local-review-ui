@@ -57,6 +57,7 @@ export default function PrDetailPage({
             file={current}
             beforeCommit={data.beforeCommit}
             afterCommit={data.afterCommit}
+            threads={commentsQ.data?.threads ?? []}
           />
         ) : (
           <p>ファイルを選択してください。</p>
