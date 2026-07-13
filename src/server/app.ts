@@ -4,6 +4,7 @@ import { listRepositories } from "./codecommit/repos";
 import { listOpenPullRequests } from "./codecommit/pulls";
 import { getPullRequestDifferences } from "./codecommit/differences";
 import { getFileContent } from "./codecommit/file";
+import { getComments, postComment, postReply } from "./codecommit/comments";
 import { isAuthError, AUTH_ERROR_MESSAGE } from "./domain/errors";
 
 export const app = new Hono().basePath("/api");
@@ -35,6 +36,40 @@ app.get("/repos/:repo/pulls/:prId/file", async (c) => {
   }
   const file = await getFileContent(getCodeCommitClient(), repo, commit, path);
   return c.json(file);
+});
+
+app.get("/repos/:repo/pulls/:prId/comments", async (c) => {
+  const repo = c.req.param("repo");
+  const prId = c.req.param("prId");
+  const threads = await getComments(getCodeCommitClient(), repo, prId);
+  return c.json({ threads });
+});
+
+app.post("/repos/:repo/pulls/:prId/comments", async (c) => {
+  const repo = c.req.param("repo");
+  const prId = c.req.param("prId");
+  const body = await c.req.json();
+  if (!body.content || !body.beforeCommitId || !body.afterCommitId) {
+    return c.json({ error: "content, beforeCommitId, afterCommitId は必須です" }, 400);
+  }
+  await postComment(getCodeCommitClient(), {
+    repositoryName: repo,
+    pullRequestId: prId,
+    beforeCommitId: body.beforeCommitId,
+    afterCommitId: body.afterCommitId,
+    content: body.content,
+    location: body.location,
+  });
+  return c.json({ ok: true }, 201);
+});
+
+app.post("/repos/:repo/pulls/:prId/comments/reply", async (c) => {
+  const body = await c.req.json();
+  if (!body.inReplyTo || !body.content) {
+    return c.json({ error: "inReplyTo, content は必須です" }, 400);
+  }
+  await postReply(getCodeCommitClient(), { inReplyTo: body.inReplyTo, content: body.content });
+  return c.json({ ok: true }, 201);
 });
 
 app.onError((err, c) => {

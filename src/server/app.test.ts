@@ -8,6 +8,9 @@ import {
   GetPullRequestCommand,
   GetDifferencesCommand,
   GetFileCommand,
+  GetCommentsForPullRequestCommand,
+  PostCommentForPullRequestCommand,
+  PostCommentReplyCommand,
 } from "@aws-sdk/client-codecommit";
 import { app } from "./app";
 import { AUTH_ERROR_MESSAGE } from "./domain/errors";
@@ -113,6 +116,52 @@ describe("GET /api/repos/:repo/pulls/:prId/file", () => {
 
   it("path か commit が無ければ 400", async () => {
     const res = await app.request("/api/repos/repo-a/pulls/1/file?path=README.md");
+    expect(res.status).toBe(400);
+  });
+});
+
+describe("comments routes", () => {
+  it("GET は threads を返す", async () => {
+    ccMock.on(GetCommentsForPullRequestCommand).resolves({
+      commentsForPullRequestData: [{ comments: [{ commentId: "c1", content: "hi" }] }],
+    });
+    const res = await app.request("/api/repos/repo-a/pulls/1/comments");
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.threads[0].comments[0].content).toBe("hi");
+  });
+
+  it("POST はインラインコメントを投稿し 201", async () => {
+    ccMock.on(PostCommentForPullRequestCommand).resolves({});
+    const res = await app.request("/api/repos/repo-a/pulls/1/comments", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        content: "x",
+        beforeCommitId: "d",
+        afterCommitId: "s",
+        location: { filePath: "README.md", filePosition: 7, relativeFileVersion: "AFTER" },
+      }),
+    });
+    expect(res.status).toBe(201);
+  });
+
+  it("POST /reply は返信し 201", async () => {
+    ccMock.on(PostCommentReplyCommand).resolves({});
+    const res = await app.request("/api/repos/repo-a/pulls/1/comments/reply", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ inReplyTo: "c1", content: "y" }),
+    });
+    expect(res.status).toBe(201);
+  });
+
+  it("POST は content 欠落で 400", async () => {
+    const res = await app.request("/api/repos/repo-a/pulls/1/comments", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ beforeCommitId: "d", afterCommitId: "s" }),
+    });
     expect(res.status).toBe(400);
   });
 });
