@@ -5,6 +5,14 @@ import { use } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { fetchPulls } from "@/src/client/api";
 
+function shortArn(arn?: string): string {
+  return arn?.split("/").pop() ?? "unknown";
+}
+
+function shortRef(ref?: string): string {
+  return ref?.replace(/^refs\/heads\//, "") ?? "?";
+}
+
 export default function PullsPage({ params }: { params: Promise<{ repo: string }> }) {
   const { repo } = use(params);
   const { data, isLoading, error } = useQuery({
@@ -12,32 +20,48 @@ export default function PullsPage({ params }: { params: Promise<{ repo: string }
     queryFn: () => fetchPulls(repo),
   });
 
-  if (isLoading) return <main>読み込み中…</main>;
-  if (error) return <main>エラー: {(error as Error).message}</main>;
+  if (isLoading) return <main className="container">読み込み中…</main>;
+  if (error) {
+    return (
+      <main className="container">
+        <div className="banner-error">エラー: {(error as Error).message}</div>
+      </main>
+    );
+  }
 
   return (
-    <main>
+    <main className="container">
       <p>
         <Link href="/">← リポジトリ一覧</Link>
       </p>
-      <h1>{repo} の OPEN な PR</h1>
+      <h1>
+        {repo} <span className="pr-number">の Pull Requests</span>
+      </h1>
       {data!.pullRequests.length === 0 ? (
         <p>OPEN な PR はありません。</p>
       ) : (
-        <ul>
+        <div className="gh-list">
           {data!.pullRequests.map((pr) => (
-            <li key={pr.pullRequestId}>
-              <Link
-                href={`/repos/${encodeURIComponent(repo)}/pulls/${encodeURIComponent(
-                  pr.pullRequestId,
-                )}`}
-              >
-                #{pr.pullRequestId} {pr.title}
-              </Link>
-              {pr.destinationReference ? ` → ${pr.destinationReference}` : ""}
-            </li>
+            <div className="gh-list-row" key={pr.pullRequestId}>
+              <div className="title">
+                <Link
+                  href={`/repos/${encodeURIComponent(repo)}/pulls/${encodeURIComponent(
+                    pr.pullRequestId,
+                  )}`}
+                >
+                  {pr.title}
+                </Link>{" "}
+                <span className="pr-number">#{pr.pullRequestId}</span>
+              </div>
+              <div className="meta">
+                <span className="gh-badge gh-badge-open">{pr.pullRequestStatus ?? "OPEN"}</span>{" "}
+                {shortArn(pr.authorArn)} ·{" "}
+                <span className="branch-label">{shortRef(pr.sourceReference)}</span> →{" "}
+                <span className="branch-label">{shortRef(pr.destinationReference)}</span>
+              </div>
+            </div>
           ))}
-        </ul>
+        </div>
       )}
     </main>
   );
