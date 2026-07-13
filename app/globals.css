@@ -277,6 +277,7 @@ textarea {
   border-radius: 6px;
   margin-bottom: 16px;
   overflow: hidden;
+  scroll-margin-top: 60px; /* sticky ヘッダーにアンカー先頭が隠れないように */
 }
 .diff-card-header {
   display: flex;

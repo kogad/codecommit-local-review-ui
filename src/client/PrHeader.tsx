@@ -26,7 +26,9 @@ export function PrHeader({ repo, prId }: { repo: string; prId: string }) {
       </h1>
       {error ? <p className="error-text">{(error as Error).message}</p> : null}
       <div className="pr-meta">
-        <span className="gh-badge gh-badge-open">{pr?.pullRequestStatus ?? "…"}</span>
+        <span className={pr?.pullRequestStatus === "OPEN" ? "gh-badge gh-badge-open" : "gh-badge"}>
+          {pr?.pullRequestStatus ?? "…"}
+        </span>
         <span>{shortArn(pr?.authorArn)} が</span>
         <span className="branch-label">{shortRef(pr?.sourceReference)}</span>
         <span>→</span>

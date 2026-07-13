@@ -43,7 +43,8 @@ export function DiffFileCard({
   const needBefore = file.changeType !== "A"; // 追加ファイルは before 無し
   const needAfter = file.changeType !== "D"; // 削除ファイルは after 無し
 
-  // 折畳中は GetFile を呼ばない（memo の「開いたときだけ取得」を折畳/展開で実現）。
+  // 折畳中のカードは GetFile を呼ばない。既定は全展開（GitHub と同じ）なので初期表示では
+  // 展開分を取得する。巨大 PR では「すべて折りたたむ」で取得を抑止できる。
   const beforeQ = useQuery({
     queryKey: ["file", repo, prId, file.path, beforeCommit],
     queryFn: () => fetchFile(repo, prId, file.path, beforeCommit),
