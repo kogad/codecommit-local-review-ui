@@ -6,7 +6,7 @@ import type { ApprovalStateValue } from "../shared/types";
 
 export function ApprovalBar({ repo, prId }: { repo: string; prId: string }) {
   const qc = useQueryClient();
-  const { data } = useQuery({
+  const { data, error } = useQuery({
     queryKey: ["approval", repo, prId],
     queryFn: () => fetchApproval(repo, prId),
   });
@@ -18,11 +18,13 @@ export function ApprovalBar({ repo, prId }: { repo: string; prId: string }) {
   return (
     <div style={{ padding: "0.5rem 0", borderBottom: "1px solid #444", marginBottom: "1rem" }}>
       <strong>承認</strong>{" "}
-      {!data
-        ? "読み込み中…"
-        : data.approvals.length === 0
-          ? "承認者なし"
-          : `承認者: ${data.approvals.map((a) => a.userArn).join(", ")}`}{" "}
+      {error
+        ? `承認状態の取得に失敗しました: ${(error as Error).message}`
+        : !data
+          ? "読み込み中…"
+          : data.approvals.length === 0
+            ? "承認者なし"
+            : `承認者: ${data.approvals.map((a) => a.userArn).join(", ")}`}{" "}
       <button
         type="button"
         onClick={() => mutation.mutate("APPROVE")}
