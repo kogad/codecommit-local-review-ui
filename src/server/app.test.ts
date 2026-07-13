@@ -36,6 +36,18 @@ describe("GET /api/repos", () => {
     const body = await res.json();
     expect(body.code).toBe("AUTH");
   });
+
+  it("認証以外のエラーは 500 とエラーメッセージを返す", async () => {
+    const err = new Error("something broke");
+    err.name = "ValidationException";
+    ccMock.on(ListRepositoriesCommand).rejects(err);
+
+    const res = await app.request("/api/repos");
+
+    expect(res.status).toBe(500);
+    const body = await res.json();
+    expect(body.error).toBe("something broke");
+  });
 });
 
 describe("GET /api/repos/:repo/pulls", () => {
@@ -48,5 +60,11 @@ describe("GET /api/repos/:repo/pulls", () => {
     expect(res.status).toBe(200);
     const body = await res.json();
     expect(body.pullRequests[0].pullRequestId).toBe("1");
+    expect(
+      ccMock.commandCalls(ListPullRequestsCommand, {
+        repositoryName: "repo-a",
+        pullRequestStatus: "OPEN",
+      }),
+    ).toHaveLength(1);
   });
 });
