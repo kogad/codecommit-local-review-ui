@@ -13,16 +13,20 @@ export default function HomePage() {
   return (
     <main>
       <h1>リポジトリ</h1>
-      <ul>
-        {data!.repositories.map((r) => (
-          <li key={r.repositoryName}>
-            <Link href={`/repos/${encodeURIComponent(r.repositoryName)}/pulls`}>
-              {r.repositoryName}
-            </Link>
-            {r.defaultBranch ? ` (${r.defaultBranch})` : ""}
-          </li>
-        ))}
-      </ul>
+      {data!.repositories.length === 0 ? (
+        <p>リポジトリはありません。</p>
+      ) : (
+        <ul>
+          {data!.repositories.map((r) => (
+            <li key={r.repositoryName}>
+              <Link href={`/repos/${encodeURIComponent(r.repositoryName)}/pulls`}>
+                {r.repositoryName}
+              </Link>
+              {r.defaultBranch ? ` (${r.defaultBranch})` : ""}
+            </li>
+          ))}
+        </ul>
+      )}
     </main>
   );
 }

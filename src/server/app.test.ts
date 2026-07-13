@@ -8,6 +8,7 @@ import {
   GetPullRequestCommand,
 } from "@aws-sdk/client-codecommit";
 import { app } from "./app";
+import { AUTH_ERROR_MESSAGE } from "./domain/errors";
 
 const ccMock = mockClient(CodeCommitClient);
 
@@ -35,6 +36,7 @@ describe("GET /api/repos", () => {
     expect(res.status).toBe(401);
     const body = await res.json();
     expect(body.code).toBe("AUTH");
+    expect(body.error).toBe(AUTH_ERROR_MESSAGE);
   });
 
   it("認証以外のエラーは 500 とエラーメッセージを返す", async () => {
