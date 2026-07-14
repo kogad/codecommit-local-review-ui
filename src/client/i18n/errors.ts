@@ -18,6 +18,10 @@ export const KNOWN_CODES = new Set([
   "STALE_REVISION",
   "VALIDATION",
   "INTERNAL",
+  "MERGE_UNAPPROVED",
+  "STALE_SOURCE",
+  "PR_CLOSED",
+  "MERGE_CONFLICT",
 ]);
 
 // エラーを表示用の文言に変換する。既知の code はロケール辞書、なければ status か素の message。

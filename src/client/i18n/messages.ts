@@ -44,6 +44,17 @@ const en = {
   "approval.approve": "Approve",
   "approval.revoke": "Revoke",
 
+  "merge.title": "Merge",
+  "merge.strategy": "Strategy",
+  "merge.ff": "Fast-forward",
+  "merge.squash": "Squash",
+  "merge.threeway": "Three-way",
+  "merge.commitMessage": "Commit message",
+  "merge.button": "Merge pull request",
+  "merge.merged": "This pull request has been merged.",
+  "merge.closedUnmerged": "This pull request is closed (not merged).",
+  "merge.conflict": "Cannot merge automatically due to conflicts. Resolve them locally.",
+
   "comment.at": "Comment on {path} : {version} line {line}",
   "comment.cancel": "Cancel",
   "comment.submit": "Comment",
@@ -59,6 +70,10 @@ const en = {
   "error.stale_revision": "The pull request has changed. Reload and try again.",
   "error.validation": "The request is invalid.",
   "error.internal": "A server error occurred.",
+  "error.merge_unapproved": "Approval rules are not satisfied for this pull request.",
+  "error.stale_source": "The pull request has changed. Reload and try again.",
+  "error.pr_closed": "This pull request is already closed.",
+  "error.merge_conflict": "The pull request has conflicts and cannot be merged automatically.",
   "error.request": "Request failed ({status})",
 } as const;
 
@@ -108,6 +123,17 @@ const ja: Dict = {
   "approval.approve": "承認",
   "approval.revoke": "取り消し",
 
+  "merge.title": "マージ",
+  "merge.strategy": "マージ戦略",
+  "merge.ff": "Fast-forward",
+  "merge.squash": "Squash",
+  "merge.threeway": "Three-way",
+  "merge.commitMessage": "コミットメッセージ",
+  "merge.button": "プルリクエストをマージ",
+  "merge.merged": "この PR はマージ済みです。",
+  "merge.closedUnmerged": "この PR はクローズ済みです（マージされていません）。",
+  "merge.conflict": "競合のため自動マージできません。ローカルで解決してください。",
+
   "comment.at": "{path} : {version} {line}行目にコメント",
   "comment.cancel": "キャンセル",
   "comment.submit": "コメント",
@@ -124,6 +150,10 @@ const ja: Dict = {
   "error.stale_revision": "PR が更新されています。再読み込みしてから操作してください。",
   "error.validation": "リクエストが不正です。",
   "error.internal": "サーバーエラーが発生しました。",
+  "error.merge_unapproved": "この PR の承認ルールが満たされていません。",
+  "error.stale_source": "PR が更新されています。再読み込みして再試行してください。",
+  "error.pr_closed": "この PR はすでにクローズされています。",
+  "error.merge_conflict": "この PR は競合があり自動マージできません。",
   "error.request": "リクエスト失敗 ({status})",
 };
 
