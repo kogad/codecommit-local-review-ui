@@ -13,16 +13,16 @@ export function I18nProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const stored = window.localStorage.getItem("locale");
-    if (stored === "ja" || stored === "en") {
-      setLocaleState(stored);
-    } else {
-      setLocaleState(detectLocale(navigator.language));
-    }
+    const next: Locale =
+      stored === "ja" || stored === "en" ? stored : detectLocale(navigator.language);
+    setLocaleState(next);
+    document.documentElement.lang = next;
   }, []);
 
   const setLocale = (l: Locale) => {
     setLocaleState(l);
     window.localStorage.setItem("locale", l);
+    document.documentElement.lang = l;
   };
 
   return <I18nContext.Provider value={{ locale, setLocale }}>{children}</I18nContext.Provider>;

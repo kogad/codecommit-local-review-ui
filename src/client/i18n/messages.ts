@@ -2,7 +2,6 @@ export type Locale = "ja" | "en";
 
 // en を基準の形とし、ja も同じキーを持つことを型で強制する。
 const en = {
-  "app.brand": "CodeCommit Review",
   "lang.ja": "日本語",
   "lang.en": "English",
 
@@ -66,7 +65,6 @@ export type MessageKey = keyof typeof en;
 type Dict = Record<MessageKey, string>;
 
 const ja: Dict = {
-  "app.brand": "CodeCommit Review",
   "lang.ja": "日本語",
   "lang.en": "English",
 

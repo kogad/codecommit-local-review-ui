@@ -12,7 +12,13 @@ export class ApiError extends Error {
   }
 }
 
-const KNOWN_CODES = new Set(["AUTH", "SELF_APPROVAL", "STALE_REVISION", "VALIDATION", "INTERNAL"]);
+export const KNOWN_CODES = new Set([
+  "AUTH",
+  "SELF_APPROVAL",
+  "STALE_REVISION",
+  "VALIDATION",
+  "INTERNAL",
+]);
 
 // エラーを表示用の文言に変換する。既知の code はロケール辞書、なければ status か素の message。
 export function apiErrorMessage(err: unknown, t: TFunc): string {
