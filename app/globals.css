@@ -271,6 +271,31 @@ textarea {
   margin-bottom: 12px;
 }
 
+.commit-info {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg-inset);
+  padding: 8px 12px;
+  margin-bottom: 12px;
+}
+.commit-info .commit-msg {
+  font-weight: 600;
+}
+.commit-info .meta {
+  color: var(--fg-muted);
+  font-size: 12px;
+  margin-top: 2px;
+}
+.commit-info .commit-body {
+  margin: 8px 0 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+  color: var(--fg-muted);
+  font-family: inherit;
+  font-size: 13px;
+  white-space: pre-wrap;
+}
+
 /* ---- 差分カード ---- */
 .diff-card {
   border: 1px solid var(--border);

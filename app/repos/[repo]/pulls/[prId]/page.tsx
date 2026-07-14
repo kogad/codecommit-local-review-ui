@@ -69,6 +69,20 @@ export default function PrDetailPage({
   const threads = commentable ? (commentsQ.data?.threads ?? []) : [];
   const allCollapsed = data.files.length > 0 && data.files.every((f) => collapsed[f.path]);
 
+  // コミット間ナビゲーション: [全体差分] ↔ 最新 ↔ … ↔ 最古（commits は新しい順）
+  const commits = commitsQ.data?.commits ?? [];
+  const index = selectedCommit ? commits.findIndex((c) => c.commitId === selectedCommit) : -1;
+  const canGoOlder = commits.length > 0 && index < commits.length - 1;
+  const canGoNewer = index >= 0;
+  const goOlder = () => {
+    if (!canGoOlder) return;
+    setSelectedCommit(commits[index + 1]?.commitId ?? commits[0].commitId);
+  };
+  const goNewer = () => {
+    if (!canGoNewer) return;
+    setSelectedCommit(index === 0 ? null : commits[index - 1].commitId);
+  };
+
   return (
     <main className="container">
       <p>
@@ -94,19 +108,37 @@ export default function PrDetailPage({
         </nav>
         <div className="diff-column">
           <div className="diff-toolbar">
+            <button
+              type="button"
+              className="gh-btn"
+              onClick={goOlder}
+              disabled={!canGoOlder}
+              title="1つ古いコミットへ"
+            >
+              ←
+            </button>
             <select
               value={selectedCommit ?? ""}
               onChange={(e) => setSelectedCommit(e.target.value || null)}
             >
               <option value="">
-                全体差分（{commitsQ.data ? `${commitsQ.data.commits.length} commits` : "…"}）
+                全体差分（{commitsQ.data ? `${commits.length} commits` : "…"}）
               </option>
-              {(commitsQ.data?.commits ?? []).map((c) => (
+              {commits.map((c) => (
                 <option key={c.commitId} value={c.commitId}>
                   {c.commitId.slice(0, 7)} {firstLine(c.message)}
                 </option>
               ))}
             </select>
+            <button
+              type="button"
+              className="gh-btn"
+              onClick={goNewer}
+              disabled={!canGoNewer}
+              title="1つ新しいコミットへ（最新の次は全体差分）"
+            >
+              →
+            </button>
             <button
               type="button"
               className={mode === DiffModeEnum.Unified ? "gh-btn active" : "gh-btn"}
@@ -134,6 +166,22 @@ export default function PrDetailPage({
               <span className="pr-meta">コミット単位の表示中はコメントできません</span>
             ) : null}
           </div>
+          {commit ? (
+            <div className="commit-info">
+              <div className="commit-msg">{firstLine(commit.message)}</div>
+              <div className="meta">
+                <code>{commit.commitId.slice(0, 7)}</code>
+                {commit.authorName ? ` · ${commit.authorName}` : ""}
+                {commit.date ? ` · ${new Date(commit.date).toLocaleString("ja-JP")}` : ""}
+              </div>
+              {commit.message.includes("\n") &&
+              commit.message.split("\n").slice(1).join("\n").trim() ? (
+                <pre className="commit-body">
+                  {commit.message.split("\n").slice(1).join("\n").trim()}
+                </pre>
+              ) : null}
+            </div>
+          ) : null}
           {data.files.length === 0 ? (
             <p className="diff-card-note">変更ファイルはありません。</p>
           ) : (
