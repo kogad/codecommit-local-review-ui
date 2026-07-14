@@ -13,6 +13,7 @@ import {
 import { PrHeader } from "@/src/client/PrHeader";
 import { DiffFileCard, fileAnchorId } from "@/src/client/DiffFileCard";
 import { ConversationSection } from "@/src/client/ConversationSection";
+import { MergeBar } from "@/src/client/MergeBar";
 import { useSystemTheme } from "@/src/client/useSystemTheme";
 import { useT } from "@/src/client/i18n/useT";
 import { apiErrorMessage } from "@/src/client/i18n/errors";
@@ -240,6 +241,7 @@ export default function PrDetailPage({
               afterCommit={allDiffQ.data.afterCommit}
             />
           ) : null}
+          <MergeBar repo={repo} prId={prId} />
         </div>
       </div>
     </main>
