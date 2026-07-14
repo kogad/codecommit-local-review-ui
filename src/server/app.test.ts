@@ -8,6 +8,7 @@ import {
   GetPullRequestCommand,
   GetDifferencesCommand,
   GetFileCommand,
+  GetCommitCommand,
   GetCommentsForPullRequestCommand,
   PostCommentForPullRequestCommand,
   PostCommentReplyCommand,
@@ -225,6 +226,49 @@ describe("approval routes", () => {
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ approvalState: "MAYBE" }),
     });
+    expect(res.status).toBe(400);
+  });
+});
+
+describe("commit-level diff routes", () => {
+  it("GET /pulls/:prId/commits は PR のコミット一覧を返す", async () => {
+    ccMock.on(GetPullRequestCommand).resolves({
+      pullRequest: { pullRequestTargets: [{ sourceCommit: "c1", mergeBase: "base" }] },
+    });
+    ccMock.on(GetCommitCommand, { commitId: "c1" }).resolves({
+      commit: { parents: ["base"], message: "feat: x" },
+    });
+
+    const res = await app.request("/api/repos/repo-a/pulls/1/commits");
+
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.commits).toEqual([
+      {
+        commitId: "c1",
+        message: "feat: x",
+        authorName: undefined,
+        date: undefined,
+        parentId: "base",
+      },
+    ]);
+  });
+
+  it("GET /repos/:repo/diff は任意コミット対の差分を返す", async () => {
+    ccMock.on(GetDifferencesCommand).resolves({
+      differences: [{ afterBlob: { path: "a.go" }, changeType: "A" }],
+    });
+
+    const res = await app.request("/api/repos/repo-a/diff?before=p1&after=c1");
+
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.afterCommit).toBe("c1");
+    expect(body.files[0].path).toBe("a.go");
+  });
+
+  it("GET /repos/:repo/diff は after 欠落で 400", async () => {
+    const res = await app.request("/api/repos/repo-a/diff?before=p1");
     expect(res.status).toBe(400);
   });
 });

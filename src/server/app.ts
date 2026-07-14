@@ -2,7 +2,8 @@ import { Hono } from "hono";
 import { getCodeCommitClient, resetCodeCommitClient } from "./codecommit/client";
 import { listRepositories } from "./codecommit/repos";
 import { listOpenPullRequests, getPullRequest } from "./codecommit/pulls";
-import { getPullRequestDifferences } from "./codecommit/differences";
+import { getPullRequestDifferences, getDifferencesBetween } from "./codecommit/differences";
+import { listPrCommits } from "./codecommit/commits";
 import { getFileContent } from "./codecommit/file";
 import { getComments, postComment, postReply } from "./codecommit/comments";
 import { getApprovalState, setApprovalState } from "./codecommit/approval";
@@ -26,6 +27,23 @@ app.get("/repos/:repo/pulls/:prId", async (c) => {
   const prId = c.req.param("prId");
   const pullRequest = await getPullRequest(getCodeCommitClient(), prId);
   return c.json({ pullRequest });
+});
+
+app.get("/repos/:repo/pulls/:prId/commits", async (c) => {
+  const prId = c.req.param("prId");
+  const commits = await listPrCommits(getCodeCommitClient(), prId);
+  return c.json({ commits });
+});
+
+app.get("/repos/:repo/diff", async (c) => {
+  const repo = c.req.param("repo");
+  const before = c.req.query("before");
+  const after = c.req.query("after");
+  if (!after) {
+    return c.json({ error: "after は必須です" }, 400);
+  }
+  const diff = await getDifferencesBetween(getCodeCommitClient(), repo, before, after);
+  return c.json(diff);
 });
 
 app.get("/repos/:repo/pulls/:prId/differences", async (c) => {

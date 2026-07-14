@@ -7,16 +7,13 @@ import type { PrDifferences } from "../../shared/types";
 import { paginate } from "./pagination";
 import { toChangedFiles } from "../domain/diff";
 
-export async function getPullRequestDifferences(
+// 任意のコミット対の差分（全件）。beforeCommit 省略時はルートコミット相当（全追加）。
+export async function getDifferencesBetween(
   client: CodeCommitClient,
   repositoryName: string,
-  pullRequestId: string,
+  beforeCommit: string | undefined,
+  afterCommit: string,
 ): Promise<PrDifferences> {
-  const pr = await client.send(new GetPullRequestCommand({ pullRequestId }));
-  const target = pr.pullRequest?.pullRequestTargets?.[0];
-  const beforeCommit = target?.destinationCommit ?? "";
-  const afterCommit = target?.sourceCommit ?? "";
-
   // GetDifferences のページングは大文字 NextToken（他アクションと異なる）。
   const differences = await paginate<
     {
@@ -37,5 +34,20 @@ export async function getPullRequestDifferences(
     return { items: res.differences ?? [], nextToken: res.NextToken };
   });
 
-  return { beforeCommit, afterCommit, files: toChangedFiles(differences) };
+  return { beforeCommit: beforeCommit ?? "", afterCommit, files: toChangedFiles(differences) };
+}
+
+export async function getPullRequestDifferences(
+  client: CodeCommitClient,
+  repositoryName: string,
+  pullRequestId: string,
+): Promise<PrDifferences> {
+  const pr = await client.send(new GetPullRequestCommand({ pullRequestId }));
+  const target = pr.pullRequest?.pullRequestTargets?.[0];
+  return getDifferencesBetween(
+    client,
+    repositoryName,
+    target?.destinationCommit ?? "",
+    target?.sourceCommit ?? "",
+  );
 }

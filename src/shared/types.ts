@@ -58,6 +58,14 @@ export type CommentThread = {
   comments: PrComment[];
 };
 
+export type PrCommit = {
+  commitId: string;
+  message: string;
+  authorName?: string;
+  date?: string;
+  parentId?: string;
+};
+
 export type ApprovalStateValue = "APPROVE" | "REVOKE";
 export type PrApproval = { userArn: string; approvalState: string };
 export type ApprovalInfo = { revisionId: string; approvals: PrApproval[] };

@@ -5,7 +5,7 @@ import {
   GetPullRequestCommand,
   GetDifferencesCommand,
 } from "@aws-sdk/client-codecommit";
-import { getPullRequestDifferences } from "./differences";
+import { getPullRequestDifferences, getDifferencesBetween } from "./differences";
 
 const ccMock = mockClient(CodeCommitClient);
 beforeEach(() => ccMock.reset());
@@ -51,5 +51,27 @@ describe("getPullRequestDifferences", () => {
     const result = await getPullRequestDifferences(new CodeCommitClient({}), "repo-a", "1");
 
     expect(result.files.map((f) => f.path)).toEqual(["a.ts", "b.ts"]);
+  });
+});
+
+describe("getDifferencesBetween", () => {
+  it("任意のコミット対で差分を返す（before 省略可）", async () => {
+    ccMock.on(GetDifferencesCommand).resolves({
+      differences: [{ afterBlob: { blobId: "a", path: "todo/main.go" }, changeType: "A" }],
+    });
+
+    const result = await getDifferencesBetween(new CodeCommitClient({}), "repo-a", "p1", "c1");
+
+    expect(result).toEqual({
+      beforeCommit: "p1",
+      afterCommit: "c1",
+      files: [{ path: "todo/main.go", changeType: "A", beforeBlobId: undefined, afterBlobId: "a" }],
+    });
+    const call = ccMock.commandCalls(GetDifferencesCommand)[0].args[0].input;
+    expect(call).toMatchObject({
+      repositoryName: "repo-a",
+      beforeCommitSpecifier: "p1",
+      afterCommitSpecifier: "c1",
+    });
   });
 });
