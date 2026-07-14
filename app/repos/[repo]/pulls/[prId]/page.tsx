@@ -14,6 +14,8 @@ import { PrHeader } from "@/src/client/PrHeader";
 import { DiffFileCard, fileAnchorId } from "@/src/client/DiffFileCard";
 import { ConversationSection } from "@/src/client/ConversationSection";
 import { useSystemTheme } from "@/src/client/useSystemTheme";
+import { useT } from "@/src/client/i18n/useT";
+import { apiErrorMessage } from "@/src/client/i18n/errors";
 
 function firstLine(message: string): string {
   return message.split("\n")[0];
@@ -25,6 +27,7 @@ export default function PrDetailPage({
   params: Promise<{ repo: string; prId: string }>;
 }) {
   const { repo, prId } = use(params);
+  const { t, locale } = useT();
   const theme = useSystemTheme();
   const [selectedCommit, setSelectedCommit] = useState<string | null>(null);
   const [mode, setMode] = useState<DiffModeEnum>(DiffModeEnum.Unified);
@@ -56,11 +59,13 @@ export default function PrDetailPage({
     queryFn: () => fetchDifferences(repo, prId),
   });
 
-  if (isPending) return <main className="container">変更ファイルを読み込み中…</main>;
+  if (isPending) return <main className="container">{t("pr.filesLoading")}</main>;
   if (error) {
     return (
       <main className="container">
-        <div className="banner-error">エラー: {(error as Error).message}</div>
+        <div className="banner-error">
+          {t("common.errorWith", { msg: apiErrorMessage(error, t) })}
+        </div>
       </main>
     );
   }
@@ -86,17 +91,17 @@ export default function PrDetailPage({
   return (
     <main className="container">
       <p>
-        <Link href={`/repos/${encodeURIComponent(repo)}/pulls`}>← Pull Requests</Link>
+        <Link href={`/repos/${encodeURIComponent(repo)}/pulls`}>{t("pr.back")}</Link>
       </p>
       <PrHeader repo={repo} prId={prId} />
       {commentsQ.error ? (
         <div className="banner-error">
-          コメントの取得に失敗しました: {(commentsQ.error as Error).message}
+          {t("pr.commentsError", { msg: apiErrorMessage(commentsQ.error, t) })}
         </div>
       ) : null}
       <div className="pr-layout">
         <nav className="file-tree">
-          <strong>変更ファイル ({data.files.length})</strong>
+          <strong>{t("pr.changedFiles", { n: data.files.length })}</strong>
           <ul>
             {data.files.map((f) => (
               <li key={f.path}>
@@ -114,7 +119,7 @@ export default function PrDetailPage({
                 className={commentable ? "gh-btn active" : "gh-btn"}
                 onClick={() => setSelectedCommit(null)}
               >
-                全体差分
+                {t("diff.overall")}
               </button>
               <button
                 type="button"
@@ -122,11 +127,11 @@ export default function PrDetailPage({
                 onClick={enterCommitMode}
                 disabled={commits.length === 0}
               >
-                コミット単位
+                {t("diff.byCommit")}
               </button>
             </span>
             {commentable ? (
-              <span className="pr-meta">{commits.length} commits</span>
+              <span className="pr-meta">{t("diff.commitsCount", { n: commits.length })}</span>
             ) : (
               <span className="commit-nav">
                 <button
@@ -134,7 +139,7 @@ export default function PrDetailPage({
                   className="gh-btn"
                   onClick={goOlder}
                   disabled={!canGoOlder}
-                  title="1つ古いコミットへ"
+                  title={t("diff.older")}
                 >
                   ←
                 </button>
@@ -153,7 +158,7 @@ export default function PrDetailPage({
                   className="gh-btn"
                   onClick={goNewer}
                   disabled={!canGoNewer}
-                  title="1つ新しいコミットへ"
+                  title={t("diff.newer")}
                 >
                   →
                 </button>
@@ -167,14 +172,14 @@ export default function PrDetailPage({
               className={mode === DiffModeEnum.Unified ? "gh-btn active" : "gh-btn"}
               onClick={() => setMode(DiffModeEnum.Unified)}
             >
-              Unified
+              {t("diff.unified")}
             </button>
             <button
               type="button"
               className={mode === DiffModeEnum.Split ? "gh-btn active" : "gh-btn"}
               onClick={() => setMode(DiffModeEnum.Split)}
             >
-              Split
+              {t("diff.split")}
             </button>
             <button
               type="button"
@@ -183,11 +188,9 @@ export default function PrDetailPage({
                 setCollapsed(Object.fromEntries(data.files.map((f) => [f.path, !allCollapsed])))
               }
             >
-              {allCollapsed ? "すべて展開" : "すべて折りたたむ"}
+              {allCollapsed ? t("diff.expandAll") : t("diff.collapseAll")}
             </button>
-            {!commentable ? (
-              <span className="pr-meta">コミット単位の表示中はコメントできません</span>
-            ) : null}
+            {!commentable ? <span className="pr-meta">{t("diff.commitReadonly")}</span> : null}
           </div>
           {commit ? (
             <div className="commit-info">
@@ -195,7 +198,9 @@ export default function PrDetailPage({
               <div className="meta">
                 <code>{commit.commitId.slice(0, 7)}</code>
                 {commit.authorName ? ` · ${commit.authorName}` : ""}
-                {commit.date ? ` · ${new Date(commit.date).toLocaleString("ja-JP")}` : ""}
+                {commit.date
+                  ? ` · ${new Date(commit.date).toLocaleString(locale === "ja" ? "ja-JP" : "en-US")}`
+                  : ""}
               </div>
               {commit.message.includes("\n") &&
               commit.message.split("\n").slice(1).join("\n").trim() ? (
@@ -206,7 +211,7 @@ export default function PrDetailPage({
             </div>
           ) : null}
           {data.files.length === 0 ? (
-            <p className="diff-card-note">変更ファイルはありません。</p>
+            <p className="diff-card-note">{t("pr.noChangedFiles")}</p>
           ) : (
             data.files.map((f) => (
               <DiffFileCard

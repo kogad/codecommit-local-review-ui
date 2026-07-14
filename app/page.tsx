@@ -3,24 +3,29 @@
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { fetchRepos } from "@/src/client/api";
+import { useT } from "@/src/client/i18n/useT";
+import { apiErrorMessage } from "@/src/client/i18n/errors";
 
 export default function HomePage() {
+  const { t } = useT();
   const { data, isLoading, error } = useQuery({ queryKey: ["repos"], queryFn: fetchRepos });
 
-  if (isLoading) return <main className="container">読み込み中…</main>;
+  if (isLoading) return <main className="container">{t("common.loading")}</main>;
   if (error) {
     return (
       <main className="container">
-        <div className="banner-error">エラー: {(error as Error).message}</div>
+        <div className="banner-error">
+          {t("common.errorWith", { msg: apiErrorMessage(error, t) })}
+        </div>
       </main>
     );
   }
 
   return (
     <main className="container">
-      <h1>リポジトリ</h1>
+      <h1>{t("repos.title")}</h1>
       {data!.repositories.length === 0 ? (
-        <p>リポジトリはありません。</p>
+        <p>{t("repos.empty")}</p>
       ) : (
         <div className="gh-list">
           {data!.repositories.map((r) => (

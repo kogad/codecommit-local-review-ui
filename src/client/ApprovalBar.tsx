@@ -2,6 +2,8 @@
 
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { fetchApproval, setApproval } from "./api";
+import { useT } from "./i18n/useT";
+import { apiErrorMessage } from "./i18n/errors";
 import type { ApprovalStateValue } from "../shared/types";
 
 function shortArn(arn: string): string {
@@ -9,6 +11,7 @@ function shortArn(arn: string): string {
 }
 
 export function ApprovalBar({ repo, prId }: { repo: string; prId: string }) {
+  const { t } = useT();
   const qc = useQueryClient();
   const { data, error } = useQuery({
     queryKey: ["approval", repo, prId],
@@ -21,15 +24,17 @@ export function ApprovalBar({ repo, prId }: { repo: string; prId: string }) {
 
   return (
     <div className="approval-row">
-      <strong>承認:</strong>
+      <strong>{t("approval.label")}</strong>
       <span>
         {error
-          ? `承認状態の取得に失敗しました: ${(error as Error).message}`
+          ? t("approval.loadError", { msg: apiErrorMessage(error, t) })
           : !data
-            ? "読み込み中…"
+            ? t("common.loading")
             : data.approvals.length === 0
-              ? "承認者なし"
-              : `承認者: ${data.approvals.map((a) => shortArn(a.userArn)).join(", ")}`}
+              ? t("approval.none")
+              : t("approval.approvers", {
+                  names: data.approvals.map((a) => shortArn(a.userArn)).join(", "),
+                })}
       </span>
       <button
         type="button"
@@ -37,7 +42,7 @@ export function ApprovalBar({ repo, prId }: { repo: string; prId: string }) {
         onClick={() => mutation.mutate("APPROVE")}
         disabled={mutation.isPending}
       >
-        承認
+        {t("approval.approve")}
       </button>
       <button
         type="button"
@@ -45,10 +50,10 @@ export function ApprovalBar({ repo, prId }: { repo: string; prId: string }) {
         onClick={() => mutation.mutate("REVOKE")}
         disabled={mutation.isPending}
       >
-        取り消し
+        {t("approval.revoke")}
       </button>
       {mutation.error ? (
-        <span className="error-text">{(mutation.error as Error).message}</span>
+        <span className="error-text">{apiErrorMessage(mutation.error, t)}</span>
       ) : null}
     </div>
   );

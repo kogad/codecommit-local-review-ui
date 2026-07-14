@@ -21,7 +21,8 @@ const en = {
   "pr.commentsError": "Failed to load comments: {msg}",
   "pr.changedFiles": "Changed files ({n})",
   "pr.noChangedFiles": "No changed files.",
-  "pr.wantMerge": "{author} wants to merge {src} → {dest}",
+  "pr.mergePrefix": "{author} wants to merge",
+  "pr.mergeSuffix": "",
 
   "diff.overall": "Overall diff",
   "diff.byCommit": "By commit",
@@ -84,7 +85,8 @@ const ja: Dict = {
   "pr.commentsError": "コメントの取得に失敗しました: {msg}",
   "pr.changedFiles": "変更ファイル ({n})",
   "pr.noChangedFiles": "変更ファイルはありません。",
-  "pr.wantMerge": "{author} が {src} → {dest} へのマージを希望しています",
+  "pr.mergePrefix": "{author} が",
+  "pr.mergeSuffix": "へのマージを希望しています",
 
   "diff.overall": "全体差分",
   "diff.byCommit": "コミット単位",

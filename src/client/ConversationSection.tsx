@@ -4,6 +4,8 @@ import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { postComment, postReply } from "./api";
 import { ThreadBlock } from "./ThreadBlock";
+import { useT } from "./i18n/useT";
+import { apiErrorMessage } from "./i18n/errors";
 import type { CommentThread } from "../shared/types";
 
 export function ConversationSection({
@@ -35,21 +37,22 @@ export function ConversationSection({
     onSuccess: invalidate,
   });
   const [text, setText] = useState("");
-  const generalThreads = threads.filter((t) => !t.location);
+  const { t } = useT();
+  const generalThreads = threads.filter((th) => !th.location);
 
   return (
     <section className="conversation">
-      <h2>会話（PR全体）</h2>
+      <h2>{t("conversation.title")}</h2>
       {generalThreads.length === 0 ? (
-        <p className="diff-card-note">まだ全体コメントはありません。</p>
+        <p className="diff-card-note">{t("conversation.empty")}</p>
       ) : null}
-      {generalThreads.map((t) => (
+      {generalThreads.map((th) => (
         <ThreadBlock
-          key={t.comments[0]?.commentId ?? "empty"}
-          thread={t}
+          key={th.comments[0]?.commentId ?? "empty"}
+          thread={th}
           disabled={reply.isPending}
           onReply={(content) => {
-            const rootId = t.comments[0]?.commentId;
+            const rootId = th.comments[0]?.commentId;
             if (rootId) reply.mutate({ inReplyTo: rootId, content });
           }}
         />
@@ -68,16 +71,16 @@ export function ConversationSection({
           rows={3}
           value={text}
           onChange={(e) => setText(e.target.value)}
-          placeholder="PR全体へのコメント"
+          placeholder={t("conversation.placeholder")}
         />
         <div style={{ display: "flex", justifyContent: "flex-end", marginTop: "8px" }}>
           <button className="gh-btn active" type="submit" disabled={general.isPending}>
-            コメント
+            {t("comment.submit")}
           </button>
         </div>
       </form>
-      {general.error ? <p className="error-text">{(general.error as Error).message}</p> : null}
-      {reply.error ? <p className="error-text">{(reply.error as Error).message}</p> : null}
+      {general.error ? <p className="error-text">{apiErrorMessage(general.error, t)}</p> : null}
+      {reply.error ? <p className="error-text">{apiErrorMessage(reply.error, t)}</p> : null}
     </section>
   );
 }

@@ -4,6 +4,8 @@ import Link from "next/link";
 import { use } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { fetchPulls } from "@/src/client/api";
+import { useT } from "@/src/client/i18n/useT";
+import { apiErrorMessage } from "@/src/client/i18n/errors";
 
 function shortArn(arn?: string): string {
   return arn?.split("/").pop() ?? "unknown";
@@ -15,16 +17,19 @@ function shortRef(ref?: string): string {
 
 export default function PullsPage({ params }: { params: Promise<{ repo: string }> }) {
   const { repo } = use(params);
+  const { t } = useT();
   const { data, isLoading, error } = useQuery({
     queryKey: ["pulls", repo],
     queryFn: () => fetchPulls(repo),
   });
 
-  if (isLoading) return <main className="container">読み込み中…</main>;
+  if (isLoading) return <main className="container">{t("common.loading")}</main>;
   if (error) {
     return (
       <main className="container">
-        <div className="banner-error">エラー: {(error as Error).message}</div>
+        <div className="banner-error">
+          {t("common.errorWith", { msg: apiErrorMessage(error, t) })}
+        </div>
       </main>
     );
   }
@@ -32,13 +37,11 @@ export default function PullsPage({ params }: { params: Promise<{ repo: string }
   return (
     <main className="container">
       <p>
-        <Link href="/">← リポジトリ一覧</Link>
+        <Link href="/">{t("pulls.back")}</Link>
       </p>
-      <h1>
-        {repo} <span className="pr-number">の Pull Requests</span>
-      </h1>
+      <h1>{t("pulls.title", { repo })}</h1>
       {data!.pullRequests.length === 0 ? (
-        <p>OPEN な PR はありません。</p>
+        <p>{t("pulls.empty")}</p>
       ) : (
         <div className="gh-list">
           {data!.pullRequests.map((pr) => (

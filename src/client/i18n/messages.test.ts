@@ -3,12 +3,10 @@ import { messages, translate, detectLocale } from "./messages";
 
 describe("translate", () => {
   it("パラメータを補間する", () => {
-    expect(translate(messages.en, "pr.wantMerge", { author: "a", src: "s", dest: "d" })).toBe(
-      "a wants to merge s → d",
+    expect(translate(messages.en, "pr.mergePrefix", { author: "alice" })).toBe(
+      "alice wants to merge",
     );
-    expect(translate(messages.ja, "pr.wantMerge", { author: "a", src: "s", dest: "d" })).toBe(
-      "a が s → d へのマージを希望しています",
-    );
+    expect(translate(messages.ja, "pr.mergePrefix", { author: "alice" })).toBe("alice が");
   });
 
   it("パラメータ無しはそのまま返す", () => {

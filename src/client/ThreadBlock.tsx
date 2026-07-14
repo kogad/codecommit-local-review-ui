@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useT } from "./i18n/useT";
 import type { CommentThread } from "../shared/types";
 
 function shortArn(arn?: string): string | undefined {
@@ -19,6 +20,7 @@ export function ThreadBlock({
   disabled?: boolean;
 }) {
   const [text, setText] = useState("");
+  const { t } = useT();
   return (
     <div className="thread">
       {label ? <div className="thread-meta">{label}</div> : null}
@@ -42,14 +44,14 @@ export function ThreadBlock({
         <input
           value={text}
           onChange={(e) => setText(e.target.value)}
-          placeholder="返信"
+          placeholder={t("comment.reply")}
           onKeyDown={(e) => {
             // Enter（日本語変換の確定含む）でフォーム送信しない。送信はボタンのみ。
             if (e.key === "Enter") e.preventDefault();
           }}
         />
         <button className="gh-btn" type="submit" disabled={disabled}>
-          返信
+          {t("comment.reply")}
         </button>
       </form>
     </div>

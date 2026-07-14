@@ -4,6 +4,8 @@ import { useQuery } from "@tanstack/react-query";
 import type { DiffModeEnum } from "@git-diff-view/react";
 import { fetchFile } from "./api";
 import { GitHubDiff, useGitHubDiffFile } from "./GitHubDiff";
+import { useT } from "./i18n/useT";
+import { apiErrorMessage } from "./i18n/errors";
 import type { ChangedFile, CommentThread, FileContent } from "../shared/types";
 import type { UiTheme } from "./useSystemTheme";
 
@@ -58,6 +60,7 @@ export function DiffFileCard({
     enabled: !collapsed && needAfter,
   });
 
+  const { t } = useT();
   const beforeText = textOf(beforeQ.data, needBefore);
   const afterText = textOf(afterQ.data, needAfter);
   const diffFile = useGitHubDiffFile(file.path, beforeText, afterText, theme);
@@ -87,14 +90,15 @@ export function DiffFileCard({
       </div>
       {collapsed ? null : (
         <div className="diff-card-body">
-          {loading ? <p className="diff-card-note">ファイルを読み込み中…</p> : null}
+          {loading ? <p className="diff-card-note">{t("diff.fileLoading")}</p> : null}
           {err ? (
-            <p className="diff-card-note error-text">エラー: {(err as Error).message}</p>
+            <p className="diff-card-note error-text">
+              {t("common.errorWith", { msg: apiErrorMessage(err, t) })}
+            </p>
           ) : null}
           {unrenderable ? (
             <p className="diff-card-note">
-              {binary ? "バイナリファイル" : "大きすぎるファイル（6MiB超）"}
-              のため差分は表示しません（変更あり）。
+              {binary ? t("diff.binaryNote") : t("diff.tooLargeNote")}
             </p>
           ) : null}
           {!loading && !err && !unrenderable && diffFile ? (

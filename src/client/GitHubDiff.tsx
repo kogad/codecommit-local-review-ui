@@ -8,6 +8,8 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { postComment, postReply } from "./api";
 import { sideToRelativeFileVersion } from "../shared/comment-position";
 import { ThreadBlock } from "./ThreadBlock";
+import { useT } from "./i18n/useT";
+import { apiErrorMessage } from "./i18n/errors";
 import type { CommentThread, RelativeFileVersion } from "../shared/types";
 import type { UiTheme } from "./useSystemTheme";
 
@@ -147,6 +149,7 @@ function InlineCommentForm({
   onPosted: () => void;
 }) {
   const [text, setText] = useState("");
+  const { t } = useT();
   const mutation = useMutation({
     mutationFn: (content: string) =>
       postComment(repo, prId, {
@@ -170,18 +173,18 @@ function InlineCommentForm({
       }}
     >
       <div>
-        {filePath} : {relativeFileVersion} {lineNumber}行目にコメント
+        {t("comment.at", { path: filePath, version: relativeFileVersion, line: lineNumber })}
       </div>
       <textarea rows={2} value={text} onChange={(e) => setText(e.target.value)} />
       <div className="row">
         {mutation.error ? (
-          <span className="error-text">{(mutation.error as Error).message}</span>
+          <span className="error-text">{apiErrorMessage(mutation.error, t)}</span>
         ) : null}
         <button type="button" className="gh-btn" onClick={onClose}>
-          キャンセル
+          {t("comment.cancel")}
         </button>
         <button type="submit" className="gh-btn active" disabled={mutation.isPending}>
-          コメント
+          {t("comment.submit")}
         </button>
       </div>
     </form>
