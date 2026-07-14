@@ -1,5 +1,11 @@
-import { CodeCommitClient, GetMergeOptionsCommand } from "@aws-sdk/client-codecommit";
-import type { MergeStrategy, MergeOptionsInfo } from "../../shared/types";
+import {
+  CodeCommitClient,
+  GetMergeOptionsCommand,
+  MergePullRequestByFastForwardCommand,
+  MergePullRequestBySquashCommand,
+  MergePullRequestByThreeWayCommand,
+} from "@aws-sdk/client-codecommit";
+import type { MergeStrategy, MergeOptionsInfo, MergeResult } from "../../shared/types";
 
 // CodeCommit の MergeOptionTypeEnum → 自前の MergeStrategy。
 const ENUM_TO_STRATEGY: Record<string, MergeStrategy> = {
@@ -28,5 +34,39 @@ export async function getMergeOptions(
     strategies,
     sourceCommitId: res.sourceCommitId ?? "",
     destinationCommitId: res.destinationCommitId ?? "",
+  };
+}
+
+export async function mergePullRequest(
+  client: CodeCommitClient,
+  params: {
+    repositoryName: string;
+    pullRequestId: string;
+    strategy: MergeStrategy;
+    sourceCommitId: string;
+    commitMessage?: string;
+  },
+): Promise<MergeResult> {
+  const { repositoryName, pullRequestId, strategy, sourceCommitId, commitMessage } = params;
+  const base = { repositoryName, pullRequestId, sourceCommitId };
+
+  let pr;
+  if (strategy === "FAST_FORWARD") {
+    // FF は commitMessage を持たない。
+    const res = await client.send(new MergePullRequestByFastForwardCommand(base));
+    pr = res.pullRequest;
+  } else if (strategy === "SQUASH") {
+    const res = await client.send(new MergePullRequestBySquashCommand({ ...base, commitMessage }));
+    pr = res.pullRequest;
+  } else {
+    const res = await client.send(
+      new MergePullRequestByThreeWayCommand({ ...base, commitMessage }),
+    );
+    pr = res.pullRequest;
+  }
+
+  return {
+    isMerged: pr?.pullRequestTargets?.[0]?.mergeMetadata?.isMerged ?? false,
+    pullRequestStatus: pr?.pullRequestStatus ?? "",
   };
 }
