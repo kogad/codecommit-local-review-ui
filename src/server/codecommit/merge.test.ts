@@ -30,6 +30,7 @@ describe("getMergeOptions", () => {
       repositoryName: "repo-a",
       sourceCommitSpecifier: "feature",
       destinationCommitSpecifier: "main",
+      conflictDetailLevel: "LINE_LEVEL",
     });
   });
 
@@ -89,6 +90,7 @@ describe("mergePullRequest", () => {
       pullRequestId: "1",
       sourceCommitId: "src1",
       commitMessage: "squash msg",
+      conflictDetailLevel: "LINE_LEVEL",
     });
   });
 
@@ -107,5 +109,13 @@ describe("mergePullRequest", () => {
       commitMessage: "3way msg",
     });
     expect(ccMock.commandCalls(MergePullRequestByThreeWayCommand)).toHaveLength(1);
+    const call = ccMock.commandCalls(MergePullRequestByThreeWayCommand)[0];
+    expect(call.args[0].input).toMatchObject({
+      repositoryName: "repo-a",
+      pullRequestId: "1",
+      sourceCommitId: "src1",
+      commitMessage: "3way msg",
+      conflictDetailLevel: "LINE_LEVEL",
+    });
   });
 });

@@ -25,6 +25,7 @@ export async function getMergeOptions(
       repositoryName,
       sourceCommitSpecifier: sourceSpecifier,
       destinationCommitSpecifier: destinationSpecifier,
+      conflictDetailLevel: "LINE_LEVEL",
     }),
   );
   const strategies = (res.mergeOptions ?? [])
@@ -56,11 +57,21 @@ export async function mergePullRequest(
     const res = await client.send(new MergePullRequestByFastForwardCommand(base));
     pr = res.pullRequest;
   } else if (strategy === "SQUASH") {
-    const res = await client.send(new MergePullRequestBySquashCommand({ ...base, commitMessage }));
+    const res = await client.send(
+      new MergePullRequestBySquashCommand({
+        ...base,
+        commitMessage,
+        conflictDetailLevel: "LINE_LEVEL",
+      }),
+    );
     pr = res.pullRequest;
   } else {
     const res = await client.send(
-      new MergePullRequestByThreeWayCommand({ ...base, commitMessage }),
+      new MergePullRequestByThreeWayCommand({
+        ...base,
+        commitMessage,
+        conflictDetailLevel: "LINE_LEVEL",
+      }),
     );
     pr = res.pullRequest;
   }
