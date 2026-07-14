@@ -37,8 +37,8 @@ body {
   font-family:
     -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif,
     "Apple Color Emoji", "Segoe UI Emoji";
-  font-size: 14px;
-  line-height: 1.5;
+  font-size: 15px;
+  line-height: 1.6;
 }
 
 a {
@@ -91,8 +91,8 @@ textarea {
 
 .gh-btn {
   display: inline-block;
-  padding: 3px 12px;
-  font-size: 12px;
+  padding: 4px 12px;
+  font-size: 13px;
   font-weight: 500;
   line-height: 20px;
   color: var(--fg);
@@ -146,7 +146,7 @@ textarea {
 
 .branch-label {
   font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--accent);
   background: var(--branch-bg);
   border-radius: 6px;
@@ -184,7 +184,7 @@ textarea {
 }
 .gh-list-row .meta {
   color: var(--fg-muted);
-  font-size: 12px;
+  font-size: 13px;
   margin-top: 2px;
 }
 
@@ -242,7 +242,7 @@ textarea {
   top: 64px;
   min-width: 220px;
   max-width: 280px;
-  font-size: 12px;
+  font-size: 13px;
 }
 .file-tree ul {
   list-style: none;
@@ -268,7 +268,25 @@ textarea {
   display: flex;
   gap: 8px;
   align-items: center;
+  flex-wrap: wrap;
   margin-bottom: 12px;
+}
+.view-switch {
+  display: inline-flex;
+}
+.view-switch .gh-btn:first-child {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+.view-switch .gh-btn:last-child {
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+  margin-left: -1px;
+}
+.commit-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .commit-info {
@@ -283,7 +301,7 @@ textarea {
 }
 .commit-info .meta {
   color: var(--fg-muted);
-  font-size: 12px;
+  font-size: 13px;
   margin-top: 2px;
 }
 .commit-info .commit-body {
