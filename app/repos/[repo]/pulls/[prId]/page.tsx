@@ -235,6 +235,7 @@ export default function PrDetailPage({
               repo={repo}
               prId={prId}
               threads={commentsQ.data?.threads ?? []}
+              renderedFilePaths={allDiffQ.data.files.map((f) => f.path)}
               beforeCommit={allDiffQ.data.beforeCommit}
               afterCommit={allDiffQ.data.afterCommit}
             />

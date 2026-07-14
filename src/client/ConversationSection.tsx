@@ -12,12 +12,14 @@ export function ConversationSection({
   repo,
   prId,
   threads,
+  renderedFilePaths,
   beforeCommit,
   afterCommit,
 }: {
   repo: string;
   prId: string;
   threads: CommentThread[];
+  renderedFilePaths: string[];
   beforeCommit: string;
   afterCommit: string;
 }) {
@@ -39,6 +41,11 @@ export function ConversationSection({
   const [text, setText] = useState("");
   const { t } = useT();
   const generalThreads = threads.filter((th) => !th.location);
+  // 現在の差分に描画先が無い location 付きスレッド（旧リビジョンや除外ファイル）が
+  // どこにも出ず消えないよう、ここでフォールバック表示する。
+  const orphanThreads = threads.filter(
+    (th) => th.location && !renderedFilePaths.includes(th.location.filePath),
+  );
 
   return (
     <section className="conversation">
@@ -57,6 +64,23 @@ export function ConversationSection({
           }}
         />
       ))}
+      {orphanThreads.length > 0 ? (
+        <>
+          <h3>{t("conversation.orphan")}</h3>
+          {orphanThreads.map((th) => (
+            <ThreadBlock
+              key={th.comments[0]?.commentId ?? "empty"}
+              label={`${th.location!.filePath} : ${th.location!.relativeFileVersion} ${th.location!.filePosition}`}
+              thread={th}
+              disabled={reply.isPending}
+              onReply={(content) => {
+                const rootId = th.comments[0]?.commentId;
+                if (rootId) reply.mutate({ inReplyTo: rootId, content });
+              }}
+            />
+          ))}
+        </>
+      ) : null}
       <form
         onSubmit={(e) => {
           e.preventDefault();

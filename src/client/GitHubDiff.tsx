@@ -1,7 +1,13 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { DiffView, DiffModeEnum, SplitSide, getLang } from "@git-diff-view/react";
+import { useMemo, useState, useEffect } from "react";
+import {
+  DiffView,
+  DiffModeEnum,
+  SplitSide,
+  getLang,
+  checkCurrentLineIsHidden,
+} from "@git-diff-view/react";
 import { generateDiffFile } from "@git-diff-view/file";
 import "@git-diff-view/react/styles/diff-view.css";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -82,6 +88,22 @@ export function GitHubDiff({
   });
 
   const extendData = useMemo(() => buildExtendData(threads, filePath), [threads, filePath]);
+
+  // @git-diff-view は hunk 外の未変更行を折り畳み、その行の extend 行（スレッド）を描画しない。
+  // コメント行が隠れている場合は全展開して、コメントが見えなくならないようにする。
+  useEffect(() => {
+    const hasHidden = threads.some((th) => {
+      const loc = th.location;
+      if (!loc || loc.filePath !== filePath) return false;
+      const side = loc.relativeFileVersion === "AFTER" ? SplitSide.new : SplitSide.old;
+      const hidden = checkCurrentLineIsHidden(diffFile, loc.filePosition, side);
+      return hidden.split || hidden.unified;
+    });
+    if (hasHidden) {
+      diffFile.onAllExpand("split");
+      diffFile.onAllExpand("unified");
+    }
+  }, [diffFile, threads, filePath]);
 
   return (
     <DiffView<CommentThread[]>

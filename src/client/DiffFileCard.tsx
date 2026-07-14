@@ -1,16 +1,21 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import type { DiffModeEnum } from "@git-diff-view/react";
-import { fetchFile } from "./api";
+import { fetchFile, postReply } from "./api";
 import { GitHubDiff, useGitHubDiffFile } from "./GitHubDiff";
+import { ThreadBlock } from "./ThreadBlock";
+import { fileAnchorId } from "./fileAnchor";
 import { useT } from "./i18n/useT";
 import { apiErrorMessage } from "./i18n/errors";
 import type { ChangedFile, CommentThread, FileContent } from "../shared/types";
 import type { UiTheme } from "./useSystemTheme";
 
-export function fileAnchorId(path: string): string {
-  return `file-${encodeURIComponent(path)}`;
+export { fileAnchorId };
+
+function commentLabel(thread: CommentThread): string {
+  const loc = thread.location;
+  return loc ? `${loc.relativeFileVersion} ${loc.filePosition}` : "";
 }
 
 function textOf(content: FileContent | undefined, needed: boolean): string | null {
@@ -61,6 +66,13 @@ export function DiffFileCard({
   });
 
   const { t } = useT();
+  const qc = useQueryClient();
+  const reply = useMutation({
+    mutationFn: (p: { inReplyTo: string; content: string }) => postReply(repo, prId, p),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["comments", repo, prId] }),
+  });
+  // このファイルに紐づくインラインスレッド（差分が描画できない場合の消失防止に使う）
+  const fileThreads = threads.filter((th) => th.location?.filePath === file.path);
   const beforeText = textOf(beforeQ.data, needBefore);
   const afterText = textOf(afterQ.data, needAfter);
   const diffFile = useGitHubDiffFile(file.path, beforeText, afterText, theme);
@@ -97,9 +109,24 @@ export function DiffFileCard({
             </p>
           ) : null}
           {unrenderable ? (
-            <p className="diff-card-note">
-              {binary ? t("diff.binaryNote") : t("diff.tooLargeNote")}
-            </p>
+            <>
+              <p className="diff-card-note">
+                {binary ? t("diff.binaryNote") : t("diff.tooLargeNote")}
+              </p>
+              {/* 差分が出せなくても、このファイルのコメントは消さずに表示する */}
+              {fileThreads.map((th) => (
+                <ThreadBlock
+                  key={th.comments[0]?.commentId ?? "empty"}
+                  label={commentLabel(th)}
+                  thread={th}
+                  disabled={reply.isPending}
+                  onReply={(content) => {
+                    const rootId = th.comments[0]?.commentId;
+                    if (rootId) reply.mutate({ inReplyTo: rootId, content });
+                  }}
+                />
+              ))}
+            </>
           ) : null}
           {!loading && !err && !unrenderable && diffFile ? (
             <GitHubDiff

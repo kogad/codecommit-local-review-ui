@@ -52,6 +52,7 @@ const en = {
   "conversation.title": "Conversation (whole PR)",
   "conversation.empty": "No PR-wide comments yet.",
   "conversation.placeholder": "Comment on the whole pull request",
+  "conversation.orphan": "Other comments (files not in the current diff)",
 
   "error.auth": "Your session may have expired. Run `refresh your AWS credentials` and try again.",
   "error.self_approval": "You cannot approve a pull request that you created.",
@@ -115,6 +116,7 @@ const ja: Dict = {
   "conversation.title": "会話（PR全体）",
   "conversation.empty": "まだ全体コメントはありません。",
   "conversation.placeholder": "PR全体へのコメント",
+  "conversation.orphan": "その他のコメント（現在の差分にないファイル）",
 
   "error.auth":
     "認証セッションが失効している可能性があります。`refresh your AWS credentials` を再実行してから再度お試しください。",
