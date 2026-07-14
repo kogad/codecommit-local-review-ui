@@ -55,7 +55,9 @@ export function MergeBar({ repo, prId }: { repo: string; prId: string }) {
 
   const options = optionsQ.data;
   const strategies = options?.strategies ?? [];
-  const effectiveStrategy: MergeStrategy | "" = strategy || strategies[0] || "";
+  // 保存済みの選択がまだ提供されている場合のみ採用(refetch で消えた戦略を送らない)
+  const effectiveStrategy: MergeStrategy | "" =
+    strategy !== "" && strategies.includes(strategy) ? strategy : (strategies[0] ?? "");
   const needsMessage = effectiveStrategy === "SQUASH" || effectiveStrategy === "THREE_WAY";
   const messageValue = message ?? pr.title;
 
@@ -67,6 +69,8 @@ export function MergeBar({ repo, prId }: { repo: string; prId: string }) {
       <strong>{t("merge.title")}</strong>
       {optionsQ.isPending ? (
         <p>{t("common.loading")}</p>
+      ) : optionsQ.error ? (
+        <p className="error-text">{apiErrorMessage(optionsQ.error, t)}</p>
       ) : strategies.length === 0 ? (
         <p className="error-text">{t("merge.conflict")}</p>
       ) : (
