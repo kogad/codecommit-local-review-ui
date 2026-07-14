@@ -419,3 +419,33 @@ textarea {
   border-bottom: 1px solid var(--border);
   padding-bottom: 8px;
 }
+
+.merge-bar {
+  margin-top: 24px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg-inset);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.merge-bar form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.merge-bar .merge-msg {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.merge-bar textarea {
+  width: 100%;
+  font: inherit;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg-canvas);
+  color: var(--fg);
+}
