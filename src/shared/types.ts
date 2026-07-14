@@ -13,6 +13,7 @@ export type PullRequestSummary = {
   sourceReference?: string;
   destinationReference?: string;
   creationDate?: string;
+  isMerged?: boolean;
 };
 
 export type ChangeType = "A" | "M" | "D";
@@ -69,3 +70,16 @@ export type PrCommit = {
 export type ApprovalStateValue = "APPROVE" | "REVOKE";
 export type PrApproval = { userArn: string; approvalState: string };
 export type ApprovalInfo = { revisionId: string; approvals: PrApproval[] };
+
+export type MergeStrategy = "FAST_FORWARD" | "SQUASH" | "THREE_WAY";
+
+export type MergeOptionsInfo = {
+  strategies: MergeStrategy[];
+  sourceCommitId: string;
+  destinationCommitId: string;
+};
+
+export type MergeResult = {
+  isMerged: boolean;
+  pullRequestStatus: string;
+};
