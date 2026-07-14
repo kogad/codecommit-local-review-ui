@@ -40,7 +40,7 @@ app.get("/repos/:repo/diff", async (c) => {
   const before = c.req.query("before");
   const after = c.req.query("after");
   if (!after) {
-    return c.json({ error: "after は必須です" }, 400);
+    return c.json({ error: "after is required", code: "VALIDATION" }, 400);
   }
   const diff = await getDifferencesBetween(getCodeCommitClient(), repo, before, after);
   return c.json(diff);
@@ -58,7 +58,7 @@ app.get("/repos/:repo/pulls/:prId/file", async (c) => {
   const path = c.req.query("path");
   const commit = c.req.query("commit");
   if (!path || !commit) {
-    return c.json({ error: "path と commit は必須です" }, 400);
+    return c.json({ error: "path and commit are required", code: "VALIDATION" }, 400);
   }
   const file = await getFileContent(getCodeCommitClient(), repo, commit, path);
   return c.json(file);
@@ -76,7 +76,10 @@ app.post("/repos/:repo/pulls/:prId/comments", async (c) => {
   const prId = c.req.param("prId");
   const body = await c.req.json();
   if (!body.content || !body.beforeCommitId || !body.afterCommitId) {
-    return c.json({ error: "content, beforeCommitId, afterCommitId は必須です" }, 400);
+    return c.json(
+      { error: "content, beforeCommitId, afterCommitId are required", code: "VALIDATION" },
+      400,
+    );
   }
   await postComment(getCodeCommitClient(), {
     repositoryName: repo,
@@ -92,7 +95,7 @@ app.post("/repos/:repo/pulls/:prId/comments", async (c) => {
 app.post("/repos/:repo/pulls/:prId/comments/reply", async (c) => {
   const body = await c.req.json();
   if (!body.inReplyTo || !body.content) {
-    return c.json({ error: "inReplyTo, content は必須です" }, 400);
+    return c.json({ error: "inReplyTo and content are required", code: "VALIDATION" }, 400);
   }
   await postReply(getCodeCommitClient(), { inReplyTo: body.inReplyTo, content: body.content });
   return c.json({ ok: true }, 201);
@@ -108,13 +111,13 @@ app.post("/repos/:repo/pulls/:prId/approval", async (c) => {
   const prId = c.req.param("prId");
   const body = await c.req.json();
   if (body.approvalState !== "APPROVE" && body.approvalState !== "REVOKE") {
-    return c.json({ error: "approvalState は APPROVE か REVOKE を指定してください" }, 400);
+    return c.json({ error: "approvalState must be APPROVE or REVOKE", code: "VALIDATION" }, 400);
   }
   try {
     await setApprovalState(getCodeCommitClient(), prId, body.approvalState);
   } catch (err) {
     const known = describeApprovalError(err);
-    if (known) return c.json({ error: known.message }, known.status);
+    if (known) return c.json({ error: known.code, code: known.code }, known.status);
     throw err;
   }
   return c.json({ ok: true });
@@ -128,5 +131,5 @@ app.onError((err, c) => {
   }
   console.error(err);
   const message = err instanceof Error ? err.message : "Internal Server Error";
-  return c.json({ error: message }, 500);
+  return c.json({ error: message, code: "INTERNAL" }, 500);
 });

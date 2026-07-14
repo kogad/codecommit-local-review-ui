@@ -217,7 +217,7 @@ describe("approval routes", () => {
     });
     expect(res.status).toBe(409);
     const body = await res.json();
-    expect(body.error).toContain("承認できません");
+    expect(body.code).toBe("SELF_APPROVAL");
   });
 
   it("不正な approvalState は 400", async () => {
