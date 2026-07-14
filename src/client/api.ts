@@ -9,12 +9,16 @@ import type {
   ApprovalStateValue,
   PrCommit,
 } from "@/src/shared/types";
+import { ApiError } from "./i18n/errors";
 
 async function getJson<T>(url: string): Promise<T> {
   const res = await fetch(url);
   if (!res.ok) {
-    const body = (await res.json().catch(() => ({}))) as { error?: string };
-    throw new Error(body.error ?? `リクエスト失敗 (${res.status})`);
+    const body = (await res.json().catch(() => ({}))) as { error?: string; code?: string };
+    throw new ApiError(body.error ?? `Request failed (${res.status})`, {
+      code: body.code,
+      status: res.status,
+    });
   }
   return res.json() as Promise<T>;
 }
@@ -65,8 +69,11 @@ async function postJson(url: string, payload: unknown): Promise<void> {
     body: JSON.stringify(payload),
   });
   if (!res.ok) {
-    const body = (await res.json().catch(() => ({}))) as { error?: string };
-    throw new Error(body.error ?? `投稿に失敗しました (${res.status})`);
+    const body = (await res.json().catch(() => ({}))) as { error?: string; code?: string };
+    throw new ApiError(body.error ?? `Request failed (${res.status})`, {
+      code: body.code,
+      status: res.status,
+    });
   }
 }
 
