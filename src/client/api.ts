@@ -8,6 +8,8 @@ import type {
   ApprovalInfo,
   ApprovalStateValue,
   PrCommit,
+  MergeOptionsInfo,
+  MergeStrategy,
 } from "@/src/shared/types";
 import { ApiError } from "./i18n/errors";
 
@@ -134,5 +136,23 @@ export function setApproval(
   return postJson(
     `/api/repos/${encodeURIComponent(repo)}/pulls/${encodeURIComponent(prId)}/approval`,
     { approvalState },
+  );
+}
+
+export function fetchMergeOptions(repo: string, prId: string): Promise<MergeOptionsInfo> {
+  return getJson(
+    `/api/repos/${encodeURIComponent(repo)}/pulls/${encodeURIComponent(prId)}/merge-options`,
+  );
+}
+
+export function mergePr(
+  repo: string,
+  prId: string,
+  payload: { strategy: MergeStrategy; sourceCommitId: string; commitMessage?: string },
+): Promise<void> {
+  // 成功後は ["pull"] 等を invalidate して状態を取り直す（setApproval と同様に本文は使わない）。
+  return postJson(
+    `/api/repos/${encodeURIComponent(repo)}/pulls/${encodeURIComponent(prId)}/merge`,
+    payload,
   );
 }
