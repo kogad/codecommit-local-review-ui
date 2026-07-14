@@ -37,6 +37,7 @@ describe("listOpenPullRequests", () => {
         sourceReference: "refs/heads/feature",
         destinationReference: "refs/heads/main",
         creationDate: undefined,
+        isMerged: false,
       },
     ]);
   });
@@ -78,6 +79,20 @@ describe("getPullRequest", () => {
       sourceReference: "refs/heads/feature",
       destinationReference: "refs/heads/main",
       creationDate: undefined,
+      isMerged: false,
     });
+  });
+
+  it("mergeMetadata.isMerged を PullRequestSummary に反映する", async () => {
+    ccMock.on(GetPullRequestCommand).resolves({
+      pullRequest: {
+        pullRequestId: "9",
+        title: "merged pr",
+        pullRequestStatus: "CLOSED",
+        pullRequestTargets: [{ mergeMetadata: { isMerged: true } }],
+      },
+    });
+    const summary = await getPullRequest(new CodeCommitClient({}), "9");
+    expect(summary.isMerged).toBe(true);
   });
 });

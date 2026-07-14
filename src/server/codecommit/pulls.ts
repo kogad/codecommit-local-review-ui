@@ -17,6 +17,7 @@ function toSummary(pr: PullRequest | undefined, fallbackId: string): PullRequest
     sourceReference: target?.sourceReference,
     destinationReference: target?.destinationReference,
     creationDate: pr?.creationDate ? pr.creationDate.toISOString() : undefined,
+    isMerged: target?.mergeMetadata?.isMerged ?? false,
   };
 }
 
