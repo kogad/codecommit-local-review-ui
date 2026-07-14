@@ -14,6 +14,9 @@ import {
   PostCommentReplyCommand,
   GetPullRequestApprovalStatesCommand,
   UpdatePullRequestApprovalStateCommand,
+  GetMergeOptionsCommand,
+  MergePullRequestByFastForwardCommand,
+  MergePullRequestBySquashCommand,
 } from "@aws-sdk/client-codecommit";
 import { app } from "./app";
 import { AUTH_ERROR_MESSAGE } from "./domain/errors";
@@ -270,5 +273,90 @@ describe("commit-level diff routes", () => {
   it("GET /repos/:repo/diff は after 欠落で 400", async () => {
     const res = await app.request("/api/repos/repo-a/diff?before=p1");
     expect(res.status).toBe(400);
+  });
+});
+
+describe("merge routes", () => {
+  it("GET merge-options は利用可能な戦略を返す", async () => {
+    ccMock.on(GetPullRequestCommand).resolves({
+      pullRequest: {
+        pullRequestId: "1",
+        title: "t",
+        pullRequestTargets: [{ sourceReference: "feature", destinationReference: "main" }],
+      },
+    });
+    ccMock.on(GetMergeOptionsCommand).resolves({
+      mergeOptions: ["FAST_FORWARD_MERGE", "SQUASH_MERGE"],
+      sourceCommitId: "src1",
+      destinationCommitId: "dst1",
+    });
+    const res = await app.request("/api/repos/repo-a/pulls/1/merge-options");
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.strategies).toEqual(["FAST_FORWARD", "SQUASH"]);
+    expect(body.sourceCommitId).toBe("src1");
+  });
+
+  it("POST merge の不正な strategy は 400 VALIDATION", async () => {
+    const res = await app.request("/api/repos/repo-a/pulls/1/merge", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ strategy: "NOPE", sourceCommitId: "src1" }),
+    });
+    expect(res.status).toBe(400);
+    expect((await res.json()).code).toBe("VALIDATION");
+  });
+
+  it("POST merge の sourceCommitId 欠落は 400 VALIDATION", async () => {
+    const res = await app.request("/api/repos/repo-a/pulls/1/merge", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ strategy: "FAST_FORWARD" }),
+    });
+    expect(res.status).toBe(400);
+    expect((await res.json()).code).toBe("VALIDATION");
+  });
+
+  it("POST merge 成功で isMerged を返す", async () => {
+    ccMock.on(MergePullRequestByFastForwardCommand).resolves({
+      pullRequest: {
+        pullRequestStatus: "CLOSED",
+        pullRequestTargets: [{ mergeMetadata: { isMerged: true } }],
+      },
+    });
+    const res = await app.request("/api/repos/repo-a/pulls/1/merge", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ strategy: "FAST_FORWARD", sourceCommitId: "src1" }),
+    });
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.isMerged).toBe(true);
+  });
+
+  it("POST merge の既知例外は code にマップ（競合→409 MERGE_CONFLICT）", async () => {
+    const err = new Error("manual merge required");
+    err.name = "ManualMergeRequiredException";
+    ccMock.on(MergePullRequestByFastForwardCommand).rejects(err);
+    const res = await app.request("/api/repos/repo-a/pulls/1/merge", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ strategy: "FAST_FORWARD", sourceCommitId: "src1" }),
+    });
+    expect(res.status).toBe(409);
+    expect((await res.json()).code).toBe("MERGE_CONFLICT");
+  });
+
+  it("POST merge のコミットメッセージ長超過は 400 VALIDATION", async () => {
+    const err = new Error("too long");
+    err.name = "CommitMessageLengthExceededException";
+    ccMock.on(MergePullRequestBySquashCommand).rejects(err);
+    const res = await app.request("/api/repos/repo-a/pulls/1/merge", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ strategy: "SQUASH", sourceCommitId: "src1", commitMessage: "x" }),
+    });
+    expect(res.status).toBe(400);
+    expect((await res.json()).code).toBe("VALIDATION");
   });
 });

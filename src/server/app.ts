@@ -7,8 +7,10 @@ import { listPrCommits } from "./codecommit/commits";
 import { getFileContent } from "./codecommit/file";
 import { getComments, postComment, postReply } from "./codecommit/comments";
 import { getApprovalState, setApprovalState } from "./codecommit/approval";
+import { getMergeOptions, mergePullRequest } from "./codecommit/merge";
 import { isAuthError, AUTH_ERROR_MESSAGE } from "./domain/errors";
 import { describeApprovalError } from "./domain/approval-error";
+import { describeMergeError } from "./domain/merge-error";
 
 export const app = new Hono().basePath("/api");
 
@@ -121,6 +123,52 @@ app.post("/repos/:repo/pulls/:prId/approval", async (c) => {
     throw err;
   }
   return c.json({ ok: true });
+});
+
+app.get("/repos/:repo/pulls/:prId/merge-options", async (c) => {
+  const repo = c.req.param("repo");
+  const prId = c.req.param("prId");
+  const pr = await getPullRequest(getCodeCommitClient(), prId);
+  if (!pr.sourceReference || !pr.destinationReference) {
+    return c.json({ error: "PR has no source/destination reference", code: "VALIDATION" }, 400);
+  }
+  const options = await getMergeOptions(
+    getCodeCommitClient(),
+    repo,
+    pr.sourceReference,
+    pr.destinationReference,
+  );
+  return c.json(options);
+});
+
+app.post("/repos/:repo/pulls/:prId/merge", async (c) => {
+  const repo = c.req.param("repo");
+  const prId = c.req.param("prId");
+  const body = await c.req.json();
+  const strategy = body.strategy;
+  if (strategy !== "FAST_FORWARD" && strategy !== "SQUASH" && strategy !== "THREE_WAY") {
+    return c.json(
+      { error: "strategy must be FAST_FORWARD, SQUASH, or THREE_WAY", code: "VALIDATION" },
+      400,
+    );
+  }
+  if (!body.sourceCommitId) {
+    return c.json({ error: "sourceCommitId is required", code: "VALIDATION" }, 400);
+  }
+  try {
+    const result = await mergePullRequest(getCodeCommitClient(), {
+      repositoryName: repo,
+      pullRequestId: prId,
+      strategy,
+      sourceCommitId: body.sourceCommitId,
+      commitMessage: body.commitMessage,
+    });
+    return c.json(result);
+  } catch (err) {
+    const known = describeMergeError(err);
+    if (known) return c.json({ error: known.code, code: known.code }, known.status);
+    throw err;
+  }
 });
 
 app.onError((err, c) => {
