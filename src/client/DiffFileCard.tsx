@@ -28,6 +28,7 @@ export function DiffFileCard({
   theme,
   collapsed,
   onToggle,
+  commentable,
 }: {
   repo: string;
   prId: string;
@@ -39,6 +40,7 @@ export function DiffFileCard({
   theme: UiTheme;
   collapsed: boolean;
   onToggle: () => void;
+  commentable: boolean;
 }) {
   const needBefore = file.changeType !== "A"; // 追加ファイルは before 無し
   const needAfter = file.changeType !== "D"; // 削除ファイルは after 無し
@@ -106,6 +108,7 @@ export function DiffFileCard({
               theme={theme}
               beforeCommit={beforeCommit}
               afterCommit={afterCommit}
+              commentable={commentable}
             />
           ) : null}
         </div>

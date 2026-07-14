@@ -59,6 +59,7 @@ export function GitHubDiff({
   theme,
   beforeCommit,
   afterCommit,
+  commentable,
 }: {
   repo: string;
   prId: string;
@@ -69,6 +70,7 @@ export function GitHubDiff({
   theme: UiTheme;
   beforeCommit: string;
   afterCommit: string;
+  commentable: boolean;
 }) {
   const qc = useQueryClient();
   const invalidate = () => qc.invalidateQueries({ queryKey: ["comments", repo, prId] });
@@ -87,7 +89,7 @@ export function GitHubDiff({
       diffViewHighlight
       diffViewWrap={false}
       diffViewFontSize={13}
-      diffViewAddWidget
+      diffViewAddWidget={commentable}
       renderWidgetLine={({ side, lineNumber, onClose }) => (
         <InlineCommentForm
           repo={repo}

@@ -4,11 +4,20 @@ import { use, useState } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { DiffModeEnum } from "@git-diff-view/react";
-import { fetchDifferences, fetchComments } from "@/src/client/api";
+import {
+  fetchDifferences,
+  fetchComments,
+  fetchPrCommits,
+  fetchDiffBetween,
+} from "@/src/client/api";
 import { PrHeader } from "@/src/client/PrHeader";
 import { DiffFileCard, fileAnchorId } from "@/src/client/DiffFileCard";
 import { ConversationSection } from "@/src/client/ConversationSection";
 import { useSystemTheme } from "@/src/client/useSystemTheme";
+
+function firstLine(message: string): string {
+  return message.split("\n")[0];
+}
 
 export default function PrDetailPage({
   params,
@@ -17,16 +26,35 @@ export default function PrDetailPage({
 }) {
   const { repo, prId } = use(params);
   const theme = useSystemTheme();
+  const [selectedCommit, setSelectedCommit] = useState<string | null>(null);
+  const [mode, setMode] = useState<DiffModeEnum>(DiffModeEnum.Unified);
+  const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
+
+  const commitsQ = useQuery({
+    queryKey: ["pr-commits", repo, prId],
+    queryFn: () => fetchPrCommits(repo, prId),
+  });
+  const commit = commitsQ.data?.commits.find((c) => c.commitId === selectedCommit) ?? null;
+
+  // 全体差分（PR の destination×source。コメント可）か、単一コミット（parent×commit。閲覧のみ）か
   const { data, isPending, error } = useQuery({
-    queryKey: ["diffs", repo, prId],
-    queryFn: () => fetchDifferences(repo, prId),
+    queryKey: ["diffs", repo, prId, selectedCommit ?? "all"],
+    queryFn: () =>
+      commit
+        ? fetchDiffBetween(repo, commit.parentId, commit.commitId)
+        : fetchDifferences(repo, prId),
+    enabled: selectedCommit === null || commit !== null,
   });
   const commentsQ = useQuery({
     queryKey: ["comments", repo, prId],
     queryFn: () => fetchComments(repo, prId),
   });
-  const [mode, setMode] = useState<DiffModeEnum>(DiffModeEnum.Unified);
-  const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
+  // 会話（PR全体コメント）の投稿は、表示中のコミットに関わらず常に PR 本来の
+  // destination×source 対で行う（キーが "all" と同一なので全体表示時は重複フェッチしない）。
+  const allDiffQ = useQuery({
+    queryKey: ["diffs", repo, prId, "all"],
+    queryFn: () => fetchDifferences(repo, prId),
+  });
 
   if (isPending) return <main className="container">変更ファイルを読み込み中…</main>;
   if (error) {
@@ -37,7 +65,8 @@ export default function PrDetailPage({
     );
   }
 
-  const threads = commentsQ.data?.threads ?? [];
+  const commentable = selectedCommit === null;
+  const threads = commentable ? (commentsQ.data?.threads ?? []) : [];
   const allCollapsed = data.files.length > 0 && data.files.every((f) => collapsed[f.path]);
 
   return (
@@ -65,6 +94,19 @@ export default function PrDetailPage({
         </nav>
         <div className="diff-column">
           <div className="diff-toolbar">
+            <select
+              value={selectedCommit ?? ""}
+              onChange={(e) => setSelectedCommit(e.target.value || null)}
+            >
+              <option value="">
+                全体差分（{commitsQ.data ? `${commitsQ.data.commits.length} commits` : "…"}）
+              </option>
+              {(commitsQ.data?.commits ?? []).map((c) => (
+                <option key={c.commitId} value={c.commitId}>
+                  {c.commitId.slice(0, 7)} {firstLine(c.message)}
+                </option>
+              ))}
+            </select>
             <button
               type="button"
               className={mode === DiffModeEnum.Unified ? "gh-btn active" : "gh-btn"}
@@ -88,13 +130,16 @@ export default function PrDetailPage({
             >
               {allCollapsed ? "すべて展開" : "すべて折りたたむ"}
             </button>
+            {!commentable ? (
+              <span className="pr-meta">コミット単位の表示中はコメントできません</span>
+            ) : null}
           </div>
           {data.files.length === 0 ? (
             <p className="diff-card-note">変更ファイルはありません。</p>
           ) : (
             data.files.map((f) => (
               <DiffFileCard
-                key={f.path}
+                key={`${selectedCommit ?? "all"}:${f.path}`}
                 repo={repo}
                 prId={prId}
                 file={f}
@@ -105,16 +150,19 @@ export default function PrDetailPage({
                 theme={theme}
                 collapsed={!!collapsed[f.path]}
                 onToggle={() => setCollapsed((s) => ({ ...s, [f.path]: !s[f.path] }))}
+                commentable={commentable}
               />
             ))
           )}
-          <ConversationSection
-            repo={repo}
-            prId={prId}
-            threads={threads}
-            beforeCommit={data.beforeCommit}
-            afterCommit={data.afterCommit}
-          />
+          {allDiffQ.data ? (
+            <ConversationSection
+              repo={repo}
+              prId={prId}
+              threads={commentsQ.data?.threads ?? []}
+              beforeCommit={allDiffQ.data.beforeCommit}
+              afterCommit={allDiffQ.data.afterCommit}
+            />
+          ) : null}
         </div>
       </div>
     </main>

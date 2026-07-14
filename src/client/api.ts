@@ -7,6 +7,7 @@ import type {
   CommentLocation,
   ApprovalInfo,
   ApprovalStateValue,
+  PrCommit,
 } from "@/src/shared/types";
 
 async function getJson<T>(url: string): Promise<T> {
@@ -94,6 +95,22 @@ export function postReply(
     `/api/repos/${encodeURIComponent(repo)}/pulls/${encodeURIComponent(prId)}/comments/reply`,
     payload,
   );
+}
+
+export function fetchPrCommits(repo: string, prId: string): Promise<{ commits: PrCommit[] }> {
+  return getJson(
+    `/api/repos/${encodeURIComponent(repo)}/pulls/${encodeURIComponent(prId)}/commits`,
+  );
+}
+
+export function fetchDiffBetween(
+  repo: string,
+  before: string | undefined,
+  after: string,
+): Promise<PrDifferences> {
+  const params = new URLSearchParams({ after });
+  if (before) params.set("before", before);
+  return getJson(`/api/repos/${encodeURIComponent(repo)}/diff?${params.toString()}`);
 }
 
 export function fetchApproval(repo: string, prId: string): Promise<ApprovalInfo> {
