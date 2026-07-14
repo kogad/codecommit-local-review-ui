@@ -31,7 +31,7 @@ app.get("/repos/:repo/pulls/:prId", async (c) => {
 
 app.get("/repos/:repo/pulls/:prId/commits", async (c) => {
   const prId = c.req.param("prId");
-  const commits = await listPrCommits(getCodeCommitClient(), prId);
+  const commits = await listPrCommits(getCodeCommitClient(), c.req.param("repo"), prId);
   return c.json({ commits });
 });
 

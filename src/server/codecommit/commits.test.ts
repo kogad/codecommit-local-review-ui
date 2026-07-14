@@ -28,7 +28,7 @@ describe("listPrCommits", () => {
       commit: { parents: ["base"], message: "second", author: { name: "bob" } },
     });
 
-    const commits = await listPrCommits(new CodeCommitClient({}), "1");
+    const commits = await listPrCommits(new CodeCommitClient({}), "repo-a", "1");
 
     expect(commits).toEqual([
       {
@@ -58,7 +58,7 @@ describe("listPrCommits", () => {
       commit: { parents: ["dest"], message: "only" },
     });
 
-    const commits = await listPrCommits(new CodeCommitClient({}), "1");
+    const commits = await listPrCommits(new CodeCommitClient({}), "repo-a", "1");
 
     expect(commits.map((c) => c.commitId)).toEqual(["c1"]);
   });

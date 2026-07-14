@@ -19,6 +19,7 @@ function toIsoDate(raw: string | undefined): string | undefined {
 // の手前まで。新しい順。CodeCommit に「PR のコミット一覧」APIは無いため GetCommit で辿る。
 export async function listPrCommits(
   client: CodeCommitClient,
+  repositoryName: string,
   pullRequestId: string,
 ): Promise<PrCommit[]> {
   const pr = await client.send(new GetPullRequestCommand({ pullRequestId }));
@@ -28,7 +29,7 @@ export async function listPrCommits(
 
   const commits: PrCommit[] = [];
   while (current && current !== boundary && commits.length < MAX_COMMITS) {
-    const res = await client.send(new GetCommitCommand({ commitId: current }));
+    const res = await client.send(new GetCommitCommand({ repositoryName, commitId: current }));
     const commit = res.commit;
     const parentId = commit?.parents?.[0];
     commits.push({
