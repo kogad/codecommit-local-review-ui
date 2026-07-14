@@ -1,5 +1,5 @@
 import { Hono } from "hono";
-import { getCodeCommitClient } from "./codecommit/client";
+import { getCodeCommitClient, resetCodeCommitClient } from "./codecommit/client";
 import { listRepositories } from "./codecommit/repos";
 import { listOpenPullRequests, getPullRequest } from "./codecommit/pulls";
 import { getPullRequestDifferences } from "./codecommit/differences";
@@ -104,6 +104,8 @@ app.post("/repos/:repo/pulls/:prId/approval", async (c) => {
 
 app.onError((err, c) => {
   if (isAuthError(err)) {
+    // 失効したクレデンシャルを掴んだクライアントを破棄 → 再ログイン後は再起動不要で復帰
+    resetCodeCommitClient();
     return c.json({ error: AUTH_ERROR_MESSAGE, code: "AUTH" }, 401);
   }
   console.error(err);

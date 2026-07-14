@@ -10,3 +10,10 @@ export function getCodeCommitClient(): CodeCommitClient {
   }
   return client;
 }
+
+// 認証失効時に呼ぶ。メモ化を破棄し、次のリクエストで新しいクライアント
+// （＝再ログイン後の新しいクレデンシャル）を作らせる。dev サーバ再起動を不要にする。
+export function resetCodeCommitClient(): void {
+  client?.destroy();
+  client = undefined;
+}
