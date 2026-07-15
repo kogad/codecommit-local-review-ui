@@ -8,6 +8,7 @@
   --accent: #0969da;
   --open-bg: #1f883d;
   --danger: #d1242f;
+  --merged-bg: #8250df;
   --branch-bg: #ddf4ff;
   --marker-bg: rgba(255, 213, 0, 0.18);
 }
@@ -22,6 +23,7 @@
     --accent: #4493f8;
     --open-bg: #238636;
     --danger: #f85149;
+    --merged-bg: #8957e5;
     --branch-bg: rgba(56, 139, 253, 0.15);
   }
 }
@@ -128,6 +130,17 @@ textarea {
 .gh-badge-open {
   background: var(--open-bg);
   color: #fff;
+}
+.gh-badge-merged {
+  background: var(--merged-bg);
+  color: #fff;
+}
+.gh-badge-closed {
+  background: var(--danger);
+  color: #fff;
+}
+.pulls-filter {
+  margin-bottom: 16px;
 }
 
 .change-badge {
