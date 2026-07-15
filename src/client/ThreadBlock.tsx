@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef, useLayoutEffect } from "react";
 import { useT } from "./i18n/useT";
 import type { CommentThread } from "../shared/types";
 
@@ -20,7 +20,17 @@ export function ThreadBlock({
   disabled?: boolean;
 }) {
   const [text, setText] = useState("");
+  const taRef = useRef<HTMLTextAreaElement>(null);
   const { t } = useT();
+
+  // 入力内容に追従して高さを自動調整する（最短2行は CSS の min-height で担保）。
+  useLayoutEffect(() => {
+    const el = taRef.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${el.scrollHeight + el.offsetHeight - el.clientHeight}px`;
+  }, [text]);
+
   return (
     <div className="thread">
       {label ? <div className="thread-meta">{label}</div> : null}
@@ -43,7 +53,8 @@ export function ThreadBlock({
       >
         {/* textarea なら Enter は改行になり、フォーム送信もしない（送信はボタンのみ）。 */}
         <textarea
-          rows={3}
+          ref={taRef}
+          rows={2}
           value={text}
           onChange={(e) => setText(e.target.value)}
           placeholder={t("comment.reply")}

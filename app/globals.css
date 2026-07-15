@@ -408,6 +408,12 @@ textarea {
   padding: 8px 10px;
   border-top: 1px solid var(--border);
 }
+.thread-form textarea {
+  /* 入力に追従して自動で伸びる。下限は 2 行分（JS が height を上書きするため min-height で担保）。 */
+  min-height: calc(2lh + 12px);
+  resize: none;
+  overflow: hidden;
+}
 .thread-form button {
   align-self: flex-end;
 }
