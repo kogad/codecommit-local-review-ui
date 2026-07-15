@@ -67,6 +67,18 @@ describe("listPullRequests", () => {
     const input = ccMock.commandCalls(ListPullRequestsCommand)[0].args[0].input;
     expect(input.pullRequestStatus).toBeUndefined();
   });
+
+  it("複数 PR を ID 順どおりに詳細付きで返す", async () => {
+    const ids = Array.from({ length: 25 }, (_, i) => String(i + 1));
+    ccMock.on(ListPullRequestsCommand).resolves({ pullRequestIds: ids });
+    for (const id of ids) {
+      ccMock.on(GetPullRequestCommand, { pullRequestId: id }).resolves({
+        pullRequest: { pullRequestId: id, title: `PR ${id}` },
+      });
+    }
+    const result = await listPullRequests(new CodeCommitClient({}), "repo-a");
+    expect(result.map((p) => p.pullRequestId)).toEqual(ids);
+  });
 });
 
 describe("getPullRequest", () => {

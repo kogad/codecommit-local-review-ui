@@ -7,6 +7,25 @@ import {
 import type { PullRequestSummary } from "../../shared/types";
 import { paginate } from "./pagination";
 
+// GetPullRequest を無制限に並行発火するとスロットリングし得るため、並行数を制限する。
+async function mapWithConcurrency<T, R>(
+  items: T[],
+  limit: number,
+  fn: (item: T) => Promise<R>,
+): Promise<R[]> {
+  const results: R[] = Array.from<R>({ length: items.length });
+  let cursor = 0;
+  async function worker(): Promise<void> {
+    while (cursor < items.length) {
+      const index = cursor++;
+      results[index] = await fn(items[index]);
+    }
+  }
+  const workers = Array.from({ length: Math.min(limit, items.length) }, () => worker());
+  await Promise.all(workers);
+  return results;
+}
+
 function toSummary(pr: PullRequest | undefined, fallbackId: string): PullRequestSummary {
   const target = pr?.pullRequestTargets?.[0];
   return {
@@ -45,5 +64,5 @@ export async function listPullRequests(
     return { items: res.pullRequestIds ?? [], nextToken: res.nextToken };
   });
 
-  return Promise.all(ids.map((id) => getPullRequest(client, id)));
+  return mapWithConcurrency(ids, 10, (id) => getPullRequest(client, id));
 }
