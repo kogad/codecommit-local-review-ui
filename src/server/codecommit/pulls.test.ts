@@ -53,6 +53,20 @@ describe("listPullRequests", () => {
 
     expect(result).toHaveLength(2);
   });
+
+  it("status を渡すと ListPullRequests の pullRequestStatus に反映する", async () => {
+    ccMock.on(ListPullRequestsCommand).resolves({ pullRequestIds: [] });
+    await listPullRequests(new CodeCommitClient({}), "repo-a", "CLOSED");
+    const input = ccMock.commandCalls(ListPullRequestsCommand)[0].args[0].input;
+    expect(input.pullRequestStatus).toBe("CLOSED");
+  });
+
+  it("status 未指定なら pullRequestStatus を送らない（全件）", async () => {
+    ccMock.on(ListPullRequestsCommand).resolves({ pullRequestIds: [] });
+    await listPullRequests(new CodeCommitClient({}), "repo-a");
+    const input = ccMock.commandCalls(ListPullRequestsCommand)[0].args[0].input;
+    expect(input.pullRequestStatus).toBeUndefined();
+  });
 });
 
 describe("getPullRequest", () => {

@@ -80,6 +80,28 @@ describe("GET /api/repos/:repo/pulls", () => {
       }),
     ).toHaveLength(1);
   });
+
+  it("status=CLOSED は pullRequestStatus:CLOSED で問い合わせる", async () => {
+    ccMock.on(ListPullRequestsCommand).resolves({ pullRequestIds: [] });
+    const res = await app.request("/api/repos/repo-a/pulls?status=CLOSED");
+    expect(res.status).toBe(200);
+    const input = ccMock.commandCalls(ListPullRequestsCommand)[0].args[0].input;
+    expect(input.pullRequestStatus).toBe("CLOSED");
+  });
+
+  it("status=ALL は pullRequestStatus を送らない", async () => {
+    ccMock.on(ListPullRequestsCommand).resolves({ pullRequestIds: [] });
+    const res = await app.request("/api/repos/repo-a/pulls?status=ALL");
+    expect(res.status).toBe(200);
+    const input = ccMock.commandCalls(ListPullRequestsCommand)[0].args[0].input;
+    expect(input.pullRequestStatus).toBeUndefined();
+  });
+
+  it("不正な status は 400 VALIDATION", async () => {
+    const res = await app.request("/api/repos/repo-a/pulls?status=BOGUS");
+    expect(res.status).toBe(400);
+    expect((await res.json()).code).toBe("VALIDATION");
+  });
 });
 
 describe("GET /api/repos/:repo/pulls/:prId", () => {

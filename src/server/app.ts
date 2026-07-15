@@ -21,7 +21,12 @@ app.get("/repos", async (c) => {
 
 app.get("/repos/:repo/pulls", async (c) => {
   const repo = c.req.param("repo");
-  const pullRequests = await listPullRequests(getCodeCommitClient(), repo);
+  const statusParam = c.req.query("status") ?? "OPEN";
+  if (statusParam !== "OPEN" && statusParam !== "CLOSED" && statusParam !== "ALL") {
+    return c.json({ error: "status must be OPEN, CLOSED, or ALL", code: "VALIDATION" }, 400);
+  }
+  const status = statusParam === "ALL" ? undefined : statusParam;
+  const pullRequests = await listPullRequests(getCodeCommitClient(), repo, status);
   return c.json({ pullRequests });
 });
 

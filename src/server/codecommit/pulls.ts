@@ -32,12 +32,13 @@ export async function getPullRequest(
 export async function listPullRequests(
   client: CodeCommitClient,
   repositoryName: string,
+  status?: "OPEN" | "CLOSED",
 ): Promise<PullRequestSummary[]> {
   const ids = await paginate<string, string>(async (token) => {
     const res = await client.send(
       new ListPullRequestsCommand({
         repositoryName,
-        pullRequestStatus: "OPEN",
+        pullRequestStatus: status,
         nextToken: token,
       }),
     );
