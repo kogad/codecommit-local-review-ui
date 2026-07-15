@@ -29,8 +29,12 @@ export function fetchRepos(): Promise<{ repositories: RepoSummary[] }> {
   return getJson("/api/repos");
 }
 
-export function fetchPulls(repo: string): Promise<{ pullRequests: PullRequestSummary[] }> {
-  return getJson(`/api/repos/${encodeURIComponent(repo)}/pulls`);
+export function fetchPulls(
+  repo: string,
+  status?: "OPEN" | "CLOSED" | "ALL",
+): Promise<{ pullRequests: PullRequestSummary[] }> {
+  const qs = status ? `?status=${status}` : "";
+  return getJson(`/api/repos/${encodeURIComponent(repo)}/pulls${qs}`);
 }
 
 export function fetchPull(
