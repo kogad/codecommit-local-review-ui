@@ -29,7 +29,7 @@ export async function getPullRequest(
   return toSummary(res.pullRequest, pullRequestId);
 }
 
-export async function listOpenPullRequests(
+export async function listPullRequests(
   client: CodeCommitClient,
   repositoryName: string,
 ): Promise<PullRequestSummary[]> {

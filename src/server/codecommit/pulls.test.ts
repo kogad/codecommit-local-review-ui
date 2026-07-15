@@ -5,13 +5,13 @@ import {
   ListPullRequestsCommand,
   GetPullRequestCommand,
 } from "@aws-sdk/client-codecommit";
-import { listOpenPullRequests, getPullRequest } from "./pulls";
+import { listPullRequests, getPullRequest } from "./pulls";
 
 const ccMock = mockClient(CodeCommitClient);
 
 beforeEach(() => ccMock.reset());
 
-describe("listOpenPullRequests", () => {
+describe("listPullRequests", () => {
   it("OPEN な PR を詳細付きで返す", async () => {
     ccMock.on(ListPullRequestsCommand).resolves({ pullRequestIds: ["1"] });
     ccMock.on(GetPullRequestCommand, { pullRequestId: "1" }).resolves({
@@ -26,7 +26,7 @@ describe("listOpenPullRequests", () => {
       },
     });
 
-    const result = await listOpenPullRequests(new CodeCommitClient({}), "repo-a");
+    const result = await listPullRequests(new CodeCommitClient({}), "repo-a");
 
     expect(result).toEqual([
       {
@@ -49,7 +49,7 @@ describe("listOpenPullRequests", () => {
       .resolvesOnce({ pullRequestIds: ["2"] });
     ccMock.on(GetPullRequestCommand).resolves({ pullRequest: { pullRequestId: "x", title: "t" } });
 
-    const result = await listOpenPullRequests(new CodeCommitClient({}), "repo-a");
+    const result = await listPullRequests(new CodeCommitClient({}), "repo-a");
 
     expect(result).toHaveLength(2);
   });

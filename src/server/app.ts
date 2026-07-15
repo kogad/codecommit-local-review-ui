@@ -1,7 +1,7 @@
 import { Hono } from "hono";
 import { getCodeCommitClient, resetCodeCommitClient } from "./codecommit/client";
 import { listRepositories } from "./codecommit/repos";
-import { listOpenPullRequests, getPullRequest } from "./codecommit/pulls";
+import { listPullRequests, getPullRequest } from "./codecommit/pulls";
 import { getPullRequestDifferences, getDifferencesBetween } from "./codecommit/differences";
 import { listPrCommits } from "./codecommit/commits";
 import { getFileContent } from "./codecommit/file";
@@ -21,7 +21,7 @@ app.get("/repos", async (c) => {
 
 app.get("/repos/:repo/pulls", async (c) => {
   const repo = c.req.param("repo");
-  const pullRequests = await listOpenPullRequests(getCodeCommitClient(), repo);
+  const pullRequests = await listPullRequests(getCodeCommitClient(), repo);
   return c.json({ pullRequests });
 });
 
