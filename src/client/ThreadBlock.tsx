@@ -41,14 +41,12 @@ export function ThreadBlock({
           }
         }}
       >
-        <input
+        {/* textarea なら Enter は改行になり、フォーム送信もしない（送信はボタンのみ）。 */}
+        <textarea
+          rows={2}
           value={text}
           onChange={(e) => setText(e.target.value)}
           placeholder={t("comment.reply")}
-          onKeyDown={(e) => {
-            // Enter（日本語変換の確定含む）でフォーム送信しない。送信はボタンのみ。
-            if (e.key === "Enter") e.preventDefault();
-          }}
         />
         <button className="gh-btn" type="submit" disabled={disabled}>
           {t("comment.reply")}

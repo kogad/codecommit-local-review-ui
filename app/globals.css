@@ -403,11 +403,12 @@ textarea {
 }
 .thread-form {
   display: flex;
+  align-items: flex-start;
   gap: 8px;
   padding: 8px 10px;
   border-top: 1px solid var(--border);
 }
-.thread-form input {
+.thread-form textarea {
   flex: 1;
 }
 
