@@ -13,7 +13,7 @@ const en = {
 
   "pulls.back": "← Repositories",
   "pulls.title": "Pull requests in {repo}",
-  "pulls.empty": "No open pull requests.",
+  "pulls.empty": "No pull requests match this filter.",
   "pulls.filter.open": "Open",
   "pulls.filter.closed": "Closed",
   "pulls.filter.all": "All",
@@ -98,7 +98,7 @@ const ja: Dict = {
 
   "pulls.back": "← リポジトリ一覧",
   "pulls.title": "{repo} の Pull Requests",
-  "pulls.empty": "OPEN な PR はありません。",
+  "pulls.empty": "この条件に合う PR はありません。",
   "pulls.filter.open": "オープン",
   "pulls.filter.closed": "クローズ",
   "pulls.filter.all": "すべて",
