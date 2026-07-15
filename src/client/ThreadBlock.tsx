@@ -43,7 +43,7 @@ export function ThreadBlock({
       >
         {/* textarea なら Enter は改行になり、フォーム送信もしない（送信はボタンのみ）。 */}
         <textarea
-          rows={2}
+          rows={3}
           value={text}
           onChange={(e) => setText(e.target.value)}
           placeholder={t("comment.reply")}

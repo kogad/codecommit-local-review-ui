@@ -403,13 +403,13 @@ textarea {
 }
 .thread-form {
   display: flex;
-  align-items: flex-start;
+  flex-direction: column;
   gap: 8px;
   padding: 8px 10px;
   border-top: 1px solid var(--border);
 }
-.thread-form textarea {
-  flex: 1;
+.thread-form button {
+  align-self: flex-end;
 }
 
 .widget-form {
