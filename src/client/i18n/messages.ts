@@ -71,7 +71,7 @@ const en = {
   "conversation.placeholder": "Comment on the whole pull request",
   "conversation.orphan": "Other comments (files not in the current diff)",
 
-  "error.auth": "Your session may have expired. Run `refresh your AWS credentials` and try again.",
+  "error.auth": "Your AWS session may have expired. Refresh your credentials and try again.",
   "error.self_approval": "You cannot approve a pull request that you created.",
   "error.stale_revision": "The pull request has changed. Reload and try again.",
   "error.validation": "The request is invalid.",
@@ -157,7 +157,7 @@ const ja: Dict = {
   "conversation.orphan": "その他のコメント（現在の差分にないファイル）",
 
   "error.auth":
-    "認証セッションが失効している可能性があります。`refresh your AWS credentials` を再実行してから再度お試しください。",
+    "AWS の認証セッションが失効している可能性があります。認証情報を更新してから再度お試しください。",
   "error.self_approval": "自分が作成した PR は承認できません。",
   "error.stale_revision": "PR が更新されています。再読み込みしてから操作してください。",
   "error.validation": "リクエストが不正です。",

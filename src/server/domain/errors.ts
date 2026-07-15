@@ -14,4 +14,4 @@ export function isAuthError(err: unknown): boolean {
 
 // 表示はクライアント側で code:"AUTH" から i18n 解決する。これは英語フォールバック。
 export const AUTH_ERROR_MESSAGE =
-  "Your session may have expired. Run `refresh your AWS credentials` and try again.";
+  "Your AWS session may have expired. Refresh your credentials and try again.";

@@ -20,7 +20,7 @@ describe("isAuthError", () => {
     expect(isAuthError(undefined)).toBe(false);
   });
 
-  it("メッセージに再ログイン案内を含む", () => {
-    expect(AUTH_ERROR_MESSAGE).toContain("refresh your AWS credentials");
+  it("メッセージに認証情報の更新案内を含む", () => {
+    expect(AUTH_ERROR_MESSAGE).toContain("credentials");
   });
 });
