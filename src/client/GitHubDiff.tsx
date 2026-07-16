@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useEffect } from "react";
+import { useMemo, useEffect } from "react";
 import {
   DiffView,
   DiffModeEnum,
@@ -16,6 +16,8 @@ import { sideToRelativeFileVersion } from "../shared/comment-position";
 import { ThreadBlock } from "./ThreadBlock";
 import { useT } from "./i18n/useT";
 import { apiErrorMessage } from "./i18n/errors";
+import { useDraft } from "./useDraft";
+import { draftKey } from "./drafts";
 import type { CommentThread, RelativeFileVersion } from "../shared/types";
 import type { UiTheme } from "./useSystemTheme";
 
@@ -170,7 +172,17 @@ function InlineCommentForm({
   onClose: () => void;
   onPosted: () => void;
 }) {
-  const [text, setText] = useState("");
+  const { text, setText, clear } = useDraft(
+    draftKey.inline(
+      repo,
+      prId,
+      beforeCommit,
+      afterCommit,
+      filePath,
+      relativeFileVersion,
+      lineNumber,
+    ),
+  );
   const { t } = useT();
   const mutation = useMutation({
     mutationFn: (content: string) =>
@@ -181,6 +193,7 @@ function InlineCommentForm({
         location: { filePath, filePosition: lineNumber, relativeFileVersion },
       }),
     onSuccess: () => {
+      clear();
       onPosted();
       onClose();
     },
@@ -197,7 +210,12 @@ function InlineCommentForm({
       <div>
         {t("comment.at", { path: filePath, version: relativeFileVersion, line: lineNumber })}
       </div>
-      <textarea rows={2} value={text} onChange={(e) => setText(e.target.value)} />
+      <textarea
+        rows={2}
+        value={text}
+        disabled={mutation.isPending}
+        onChange={(e) => setText(e.target.value)}
+      />
       <div className="row">
         {mutation.error ? (
           <span className="error-text">{apiErrorMessage(mutation.error, t)}</span>
