@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { postComment, postReply } from "./api";
 import { ThreadBlock } from "./ThreadBlock";
 import { useT } from "./i18n/useT";
+import { useDraft } from "./useDraft";
+import { draftKey } from "./drafts";
 import { apiErrorMessage } from "./i18n/errors";
 import type { CommentThread } from "../shared/types";
 
@@ -38,7 +39,7 @@ export function ConversationSection({
       }),
     onSuccess: invalidate,
   });
-  const [text, setText] = useState("");
+  const { text, setText, clear } = useDraft(draftKey.conversation(repo, prId));
   const { t } = useT();
   const generalThreads = threads.filter((th) => !th.location);
   // 現在の差分に描画先が無い location 付きスレッド（旧リビジョンや除外ファイル）が
@@ -87,15 +88,13 @@ export function ConversationSection({
         onSubmit={(e) => {
           e.preventDefault();
           const v = text.trim();
-          if (v) {
-            general.mutate(v);
-            setText("");
-          }
+          if (v) general.mutate(v, { onSuccess: () => clear() });
         }}
       >
         <textarea
           rows={3}
           value={text}
+          disabled={general.isPending}
           onChange={(e) => setText(e.target.value)}
           placeholder={t("conversation.placeholder")}
         />
