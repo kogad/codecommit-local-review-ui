@@ -26,6 +26,7 @@ export function ConversationSection({
 }) {
   const qc = useQueryClient();
   const invalidate = () => qc.invalidateQueries({ queryKey: ["comments", repo, prId] });
+  const { text, setText, clear } = useDraft(draftKey.conversation(repo, prId));
   const reply = useMutation({
     mutationFn: (p: { inReplyTo: string; content: string }) => postReply(repo, prId, p),
     onSuccess: invalidate,
@@ -37,9 +38,11 @@ export function ConversationSection({
         beforeCommitId: beforeCommit,
         afterCommitId: afterCommit,
       }),
-    onSuccess: invalidate,
+    onSuccess: () => {
+      invalidate();
+      clear();
+    },
   });
-  const { text, setText, clear } = useDraft(draftKey.conversation(repo, prId));
   const { t } = useT();
   const generalThreads = threads.filter((th) => !th.location);
   // 現在の差分に描画先が無い location 付きスレッド（旧リビジョンや除外ファイル）が
@@ -88,7 +91,7 @@ export function ConversationSection({
         onSubmit={(e) => {
           e.preventDefault();
           const v = text.trim();
-          if (v) general.mutate(v, { onSuccess: () => clear() });
+          if (v) general.mutate(v);
         }}
       >
         <textarea
