@@ -1,7 +1,9 @@
 "use client";
 
-import { useState, useRef, useLayoutEffect } from "react";
+import { useRef, useLayoutEffect } from "react";
 import { useT } from "./i18n/useT";
+import { useDraft } from "./useDraft";
+import { draftKey } from "./drafts";
 import type { CommentThread } from "../shared/types";
 
 function shortArn(arn?: string): string | undefined {
@@ -19,7 +21,8 @@ export function ThreadBlock({
   onReply: (content: string) => Promise<unknown>;
   disabled?: boolean;
 }) {
-  const [text, setText] = useState("");
+  const rootId = thread.comments[0]?.commentId;
+  const { text, setText, clear } = useDraft(rootId ? draftKey.reply(rootId) : null);
   const taRef = useRef<HTMLTextAreaElement>(null);
   const { t } = useT();
 
@@ -46,8 +49,9 @@ export function ThreadBlock({
           e.preventDefault();
           const v = text.trim();
           if (v) {
-            void onReply(v).catch(() => {});
-            setText("");
+            void onReply(v)
+              .then(() => clear())
+              .catch(() => {});
           }
         }}
       >
@@ -56,6 +60,7 @@ export function ThreadBlock({
           ref={taRef}
           rows={2}
           value={text}
+          disabled={disabled}
           onChange={(e) => setText(e.target.value)}
           placeholder={t("comment.reply")}
         />
