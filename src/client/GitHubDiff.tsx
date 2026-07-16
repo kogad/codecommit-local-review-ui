@@ -141,7 +141,9 @@ export function GitHubDiff({
               disabled={reply.isPending}
               onReply={(content) => {
                 const rootId = t.comments[0]?.commentId;
-                if (rootId) reply.mutate({ inReplyTo: rootId, content });
+                return rootId
+                  ? reply.mutateAsync({ inReplyTo: rootId, content })
+                  : Promise.resolve();
               }}
             />
           ))}

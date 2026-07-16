@@ -122,7 +122,9 @@ export function DiffFileCard({
                   disabled={reply.isPending}
                   onReply={(content) => {
                     const rootId = th.comments[0]?.commentId;
-                    if (rootId) reply.mutate({ inReplyTo: rootId, content });
+                    return rootId
+                      ? reply.mutateAsync({ inReplyTo: rootId, content })
+                      : Promise.resolve();
                   }}
                 />
               ))}

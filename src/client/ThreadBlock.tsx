@@ -16,7 +16,7 @@ export function ThreadBlock({
 }: {
   label?: string;
   thread: CommentThread;
-  onReply: (content: string) => void;
+  onReply: (content: string) => Promise<unknown>;
   disabled?: boolean;
 }) {
   const [text, setText] = useState("");
@@ -46,7 +46,7 @@ export function ThreadBlock({
           e.preventDefault();
           const v = text.trim();
           if (v) {
-            onReply(v);
+            void onReply(v).catch(() => {});
             setText("");
           }
         }}
