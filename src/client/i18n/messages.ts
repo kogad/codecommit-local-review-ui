@@ -79,6 +79,11 @@ const en = {
   "conversation.empty": "No comments yet.",
   "conversation.placeholder": "Comment on the whole pull request",
   "conversation.located": "Review comments (on code)",
+  "conv.commented.with": "commented on {date}",
+  "conv.commented.plain": "commented",
+  "conv.onLines": "Comment on lines {range} ({side})",
+  "sidebar.reviewers": "Reviewers",
+  "sidebar.participants": "{n} participants",
 
   "snippet.show": "Show code",
   "snippet.hide": "Hide code",
@@ -179,6 +184,11 @@ const ja: Dict = {
   "conversation.empty": "まだコメントはありません。",
   "conversation.placeholder": "PR全体へのコメント",
   "conversation.located": "コードへのレビューコメント",
+  "conv.commented.with": "が {date} にコメント",
+  "conv.commented.plain": "がコメント",
+  "conv.onLines": "{range}（{side}）へのコメント",
+  "sidebar.reviewers": "レビュアー",
+  "sidebar.participants": "参加者 {n} 人",
 
   "snippet.show": "コードを表示",
   "snippet.hide": "コードを隠す",

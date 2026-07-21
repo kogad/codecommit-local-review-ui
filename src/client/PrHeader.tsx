@@ -2,7 +2,6 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { fetchPull } from "./api";
-import { ApprovalBar } from "./ApprovalBar";
 import { Octicon, type IconName } from "./icons";
 import { useT } from "./i18n/useT";
 import { apiErrorMessage } from "./i18n/errors";
@@ -58,7 +57,6 @@ export function PrHeader({ repo, prId }: { repo: string; prId: string }) {
         <span className="branch-label">{shortRef(pr?.destinationReference)}</span>
         {mergeSuffix ? <span>{mergeSuffix}</span> : null}
       </div>
-      <ApprovalBar repo={repo} prId={prId} />
     </div>
   );
 }

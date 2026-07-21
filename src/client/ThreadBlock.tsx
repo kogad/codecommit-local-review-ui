@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useLayoutEffect } from "react";
+import { Avatar } from "./Avatar";
 import { useT } from "./i18n/useT";
 import { useDraft } from "./useDraft";
 import { draftKey } from "./drafts";
@@ -17,6 +18,7 @@ export function ThreadBlock({
   onReply,
   disabled,
   hideRange,
+  bubble,
 }: {
   label?: string;
   thread: CommentThread;
@@ -24,15 +26,27 @@ export function ThreadBlock({
   disabled?: boolean;
   // Conversation ではカードヘッダーが範囲を示すので、バッジを重複表示しない（マーカー除去は維持）。
   hideRange?: boolean;
+  // PR 全体コメント（タイムラインの吹き出し）: 先頭コメントを GitHub の
+  // timeline-comment-header 風（グレーのバーに「name が date にコメント」）で表示する。
+  bubble?: boolean;
 }) {
   const rootId = rootCommentId(thread.comments);
   const { text, setText, clear } = useDraft(rootId ? draftKey.reply(rootId) : null);
   const taRef = useRef<HTMLTextAreaElement>(null);
-  const { t } = useT();
+  const { t, locale } = useT();
 
   // 範囲コメントなら本文先頭のマーカーをバッジ化し、root の表示からは生マーカーを除く。
   const range = threadRangeMarker(thread);
   const markerRootId = range ? rootId : undefined;
+
+  const fmtDate = (d?: string) =>
+    d
+      ? new Date(d).toLocaleDateString(locale === "ja" ? "ja-JP" : "en-US", {
+          year: "numeric",
+          month: "short",
+          day: "numeric",
+        })
+      : undefined;
 
   // 入力内容に追従して高さを自動調整する（最短2行は CSS の min-height で担保）。
   useLayoutEffect(() => {
@@ -50,12 +64,34 @@ export function ThreadBlock({
           📌 L{range.start}–L{range.end} ({range.side})
         </div>
       ) : null}
-      {thread.comments.map((c) => (
-        <div key={c.commentId} className={c.inReplyTo ? "thread-comment reply" : "thread-comment"}>
-          {c.authorArn ? <strong>{shortArn(c.authorArn)}: </strong> : null}
-          {c.commentId === markerRootId ? stripRangeMarker(c.content) : c.content}
-        </div>
-      ))}
+      {thread.comments.map((c, i) => {
+        const name = shortArn(c.authorArn) ?? "unknown";
+        const content = c.commentId === markerRootId ? stripRangeMarker(c.content) : c.content;
+        const date = fmtDate(c.creationDate);
+        if (bubble && i === 0) {
+          return (
+            <div key={c.commentId} className="comment-root">
+              <div className="bubble-head">
+                <strong>{name}</strong>{" "}
+                <span className="comment-date">
+                  {date ? t("conv.commented.with", { date }) : t("conv.commented.plain")}
+                </span>
+              </div>
+              <div className="comment-body">{content}</div>
+            </div>
+          );
+        }
+        return (
+          <div key={c.commentId} className="comment">
+            <div className="comment-head">
+              <Avatar name={name} size={20} />
+              <strong>{name}</strong>
+              {date ? <span className="comment-date">{date}</span> : null}
+            </div>
+            <div className="comment-body">{content}</div>
+          </div>
+        );
+      })}
       <form
         className="thread-form"
         onSubmit={(e) => {
@@ -71,7 +107,7 @@ export function ThreadBlock({
         {/* textarea なら Enter は改行になり、フォーム送信もしない（送信はボタンのみ）。 */}
         <textarea
           ref={taRef}
-          rows={2}
+          rows={1}
           value={text}
           disabled={disabled}
           onChange={(e) => setText(e.target.value)}

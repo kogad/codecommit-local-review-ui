@@ -114,7 +114,7 @@ export function MergeBar({ repo, prId }: { repo: string; prId: string }) {
             {merge.error ? (
               <span className="error-text">{apiErrorMessage(merge.error, t)}</span>
             ) : null}
-            <button type="submit" className="gh-btn active" disabled={merge.isPending}>
+            <button type="submit" className="gh-btn gh-btn-primary" disabled={merge.isPending}>
               {t("merge.button")}
             </button>
           </div>

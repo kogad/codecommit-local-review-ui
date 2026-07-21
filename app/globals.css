@@ -450,27 +450,54 @@ textarea {
   font-size: 12px;
   font-weight: 600;
 }
-.thread-comment {
-  padding: 8px 10px;
+/* GitHub のコメント: ヘッダー行（アバター+名前+日付）と本文の2段構成 */
+.comment {
+  padding: 12px 16px;
   border-top: 1px solid var(--border);
-  white-space: pre-wrap;
 }
-.thread-comment:first-of-type {
+.thread .comment:first-child {
   border-top: none;
 }
-.thread-comment.reply {
-  padding-left: 24px;
+.comment-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+.comment-date {
+  color: var(--fg-muted);
+  font-size: 12px;
+}
+.comment-body {
+  white-space: pre-wrap;
+}
+.comment .comment-body {
+  padding-left: 28px; /* 20px アバター + 8px gap の分だけ名前に揃えて字下げ */
+}
+/* PR 全体コメントの吹き出し先頭（GitHub の timeline-comment-header 風） */
+.bubble-head {
+  padding: 8px 16px;
+  background: var(--bg-inset);
+  border-bottom: 1px solid var(--border);
+  border-radius: 6px 6px 0 0;
+}
+.bubble-head .comment-date {
+  font-size: 14px;
+}
+.comment-root .comment-body {
+  padding: 16px;
 }
 .thread-form {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 8px 10px;
+  padding: 8px 16px 12px;
   border-top: 1px solid var(--border);
 }
 .thread-form textarea {
-  /* 入力に追従して自動で伸びる。下限は 2 行分（JS が height を上書きするため min-height で担保）。 */
-  min-height: calc(2lh + 12px);
+  /* 入力に追従して自動で伸びる。下限は 1 行分（GitHub の Write a reply 風。
+     JS が height を上書きするため min-height で担保）。 */
+  min-height: calc(1lh + 12px);
   resize: none;
   overflow: hidden;
 }
@@ -491,21 +518,161 @@ textarea {
   justify-content: flex-end;
 }
 
-.conversation {
-  margin-top: 24px;
+/* ---- Conversation の2カラムレイアウト（GitHub: main 872px + sidebar 320px / gap 24px） ---- */
+.conv-layout {
+  display: flex;
+  gap: 24px;
+  align-items: flex-start;
 }
-.conversation h2 {
-  font-size: 16px;
+.conv-main {
+  flex: 1;
+  min-width: 0;
+}
+.conv-sidebar {
+  width: 320px;
+  flex-shrink: 0;
+  font-size: 12px;
+}
+@media (max-width: 1011px) {
+  .conv-layout {
+    flex-direction: column;
+  }
+  .conv-sidebar {
+    width: 100%;
+  }
+}
+.sidebar-section {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 0 16px;
   border-bottom: 1px solid var(--border);
-  padding-bottom: 8px;
+}
+.sidebar-section:first-child {
+  padding-top: 0;
+}
+.sidebar-title {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--fg-muted);
+}
+.sidebar-muted {
+  color: var(--fg-muted);
+}
+.sidebar-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.sidebar-row-name {
+  font-weight: 600;
+}
+.approval-check {
+  color: var(--open-bg);
+  display: inline-flex;
+}
+.sidebar-actions {
+  display: flex;
+  gap: 8px;
+}
+.participants-row {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+/* タイムライン: 左 40px のアバター列 + 縦線。カードは 56px 右にオフセット */
+.conv-timeline {
+  position: relative;
+}
+.conv-timeline:has(.timeline-item)::before {
+  content: "";
+  position: absolute;
+  top: 8px;
+  bottom: 8px;
+  left: 20px;
+  width: 2px;
+  background: var(--border);
+}
+.timeline-item {
+  position: relative;
+  padding-left: 56px;
+  margin-bottom: 16px;
+}
+.timeline-item > .gh-avatar {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 1;
+  box-shadow: 0 0 0 2px var(--bg-canvas);
+}
+.timeline-item .thread {
+  margin: 0;
+  font-size: 14px;
+}
+/* 吹き出しの左向き矢印（GitHub の caret） */
+.timeline-item > .thread,
+.timeline-item > .conv-located {
+  position: relative;
+}
+.timeline-item > .thread::before,
+.timeline-item > .conv-located::before {
+  content: "";
+  position: absolute;
+  top: 11px;
+  left: -8px;
+  border-style: solid;
+  border-width: 8px 8px 8px 0;
+  border-color: transparent var(--border) transparent transparent;
+}
+.timeline-item > .thread::after,
+.timeline-item > .conv-located::after {
+  content: "";
+  position: absolute;
+  top: 12px;
+  left: -7px;
+  border-style: solid;
+  border-width: 7px 7px 7px 0;
+  border-color: transparent var(--bg-inset) transparent transparent;
+}
+
+.gh-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--bg-inset);
+  border: 1px solid var(--border);
+  color: var(--fg-muted);
+  font-weight: 600;
+  line-height: 1;
+  flex-shrink: 0;
+  user-select: none;
+}
+
+/* GitHub の Add a comment ボックス */
+.add-comment-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.add-comment-box textarea {
+  min-height: 100px;
+}
+.add-comment-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
 }
 
 .merge-bar {
-  margin-top: 24px;
   padding: 16px;
   border: 1px solid var(--border);
   border-radius: 6px;
-  background: var(--bg-inset);
+  background: var(--bg-canvas);
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -607,14 +774,14 @@ textarea {
 .conv-located {
   border: 1px solid var(--border);
   border-radius: 6px;
-  margin: 12px 0;
+  background: var(--bg-canvas);
   overflow: hidden;
 }
 .conv-located-head {
   display: flex;
   align-items: baseline;
   gap: 10px;
-  padding: 8px 12px;
+  padding: 10px 16px;
   background: var(--bg-inset);
   border-bottom: 1px solid var(--border);
   font-size: 12px;
@@ -624,8 +791,12 @@ textarea {
   font-weight: 600;
   word-break: break-all;
 }
-.conv-lines {
+/* 「L3–L5 (new) へのコメント」の行（GitHub の Comment on lines +X to +Y 相当） */
+.conv-lines-row {
+  padding: 8px 16px;
+  font-size: 12px;
   color: var(--fg-muted);
+  border-bottom: 1px solid var(--border);
 }
 /* card 内は枠を一本化（子要素の枠/角丸/余白を打ち消す） */
 .conv-located .range-snippet {
