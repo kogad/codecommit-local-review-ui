@@ -4,6 +4,7 @@ import {
   prependRangeMarker,
   parseRangeMarker,
   stripRangeMarker,
+  threadRangeMarker,
 } from "./comment-range";
 
 describe("formatRangeMarker", () => {
@@ -53,6 +54,8 @@ describe("parseRangeMarker", () => {
     expect(parseRangeMarker("> 📌 **L2–** (new)")).toBeNull(); // 終端欠落
     expect(parseRangeMarker("> 📌 **LX–LY** (new)")).toBeNull(); // 非数値
     expect(parseRangeMarker("> 📌 **L5–L2** (new)")).toBeNull(); // start>end
+    expect(parseRangeMarker("> 📌 **L5–L5** (new)")).toBeNull(); // start==end は範囲でない
+    expect(parseRangeMarker("> 📌 **L1–L99999999999999999999** (new)")).toBeNull(); // 桁あふれ
     expect(parseRangeMarker("> 📌 **L2–L5** (both)")).toBeNull(); // 不正 side
     expect(parseRangeMarker("head\n> 📌 **L2–L5** (new)")).toBeNull(); // 2行目のマーカー
   });
@@ -79,5 +82,60 @@ describe("stripRangeMarker", () => {
   });
   it("マーカーが無ければそのまま返す", () => {
     expect(stripRangeMarker("普通のコメント")).toBe("普通のコメント");
+  });
+  it("マーカー直後の1空行だけ除去し、本文の余分な空行は保持する", () => {
+    expect(stripRangeMarker("> 📌 **L2–L5** (new)\n\n\n本文")).toBe("\n本文");
+    expect(stripRangeMarker("> 📌 **L2–L5** (old)\r\n\r\n\r\n本文")).toBe("\r\n本文");
+  });
+});
+
+describe("threadRangeMarker", () => {
+  const loc = (filePosition: number, relativeFileVersion: "AFTER" | "BEFORE") => ({
+    filePath: "f",
+    filePosition,
+    relativeFileVersion,
+  });
+
+  it("root のマーカーが location と整合すれば返す", () => {
+    expect(
+      threadRangeMarker({
+        location: loc(15, "AFTER"),
+        comments: [{ content: "> 📌 **L10–L15** (new)\n\nbody" }],
+      }),
+    ).toEqual({ start: 10, end: 15, side: "new" });
+  });
+
+  it("end が filePosition と不一致なら null（誤検出防止）", () => {
+    expect(
+      threadRangeMarker({
+        location: loc(99, "AFTER"),
+        comments: [{ content: "> 📌 **L10–L15** (new)\n\nb" }],
+      }),
+    ).toBeNull();
+  });
+
+  it("side が relativeFileVersion と不一致なら null", () => {
+    expect(
+      threadRangeMarker({
+        location: loc(15, "BEFORE"),
+        comments: [{ content: "> 📌 **L10–L15** (new)\n\nb" }],
+      }),
+    ).toBeNull();
+  });
+
+  it("root は inReplyTo 無しのコメント（配列先頭が返信でも探す）", () => {
+    expect(
+      threadRangeMarker({
+        location: loc(15, "AFTER"),
+        comments: [
+          { content: "reply", inReplyTo: "x" },
+          { content: "> 📌 **L10–L15** (new)\n\nroot" },
+        ],
+      }),
+    ).toEqual({ start: 10, end: 15, side: "new" });
+  });
+
+  it("location が無ければ null", () => {
+    expect(threadRangeMarker({ comments: [{ content: "> 📌 **L10–L15** (new)" }] })).toBeNull();
   });
 });

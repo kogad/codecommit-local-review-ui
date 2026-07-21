@@ -26,14 +26,37 @@ export function parseRangeMarker(content: string): RangeMarker | null {
   if (!m) return null;
   const start = Number(m[1]);
   const end = Number(m[2]);
-  if (!(start >= 1 && start <= end)) return null; // 逆順・0/負は無効
+  // 安全な整数で、かつ本当の範囲（start<end）のみ。単一行はマーカーを持たない契約なので
+  // start==end は無効。桁あふれ（Infinity）も弾く。
+  if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end) || start < 1 || start >= end) {
+    return null;
+  }
   return { start, end, side: m[3] as RangeSide };
 }
 
-// マーカー行（と直後の空行）を除いた本文を返す。無効・不在なら原文のまま。
+// マーカー行と、その直後の空行を「1 行だけ」除いた本文を返す。無効・不在なら原文のまま。
+// （本文が意図的に持つ余分な空行は保持する。）
 export function stripRangeMarker(content: string): string {
   if (parseRangeMarker(content) === null) return content;
   const m = MARKER_RE.exec(content);
   if (!m) return content;
-  return content.slice(m[0].length).replace(/^(?:\r?\n)+/, "");
+  return content.slice(m[0].length).replace(/^[ \t]*\r?\n/, "");
+}
+
+// スレッドの root コメント（inReplyTo 無し）からマーカーを取り出し、CodeCommit の location
+// と整合する（終端行=filePosition、side=relativeFileVersion）ときだけ返す。整合チェックで、
+// 偶然マーカー様の文字列で始まる通常コメントの誤検出を防ぐ。UI 表示の単一の入口。
+export function threadRangeMarker(thread: {
+  location?: { filePosition: number; relativeFileVersion: "AFTER" | "BEFORE" };
+  comments: { content: string; inReplyTo?: string }[];
+}): RangeMarker | null {
+  const loc = thread.location;
+  if (!loc) return null;
+  const root = thread.comments.find((c) => !c.inReplyTo) ?? thread.comments[0];
+  if (!root) return null;
+  const m = parseRangeMarker(root.content);
+  if (!m) return null;
+  const expectedSide: RangeSide = loc.relativeFileVersion === "AFTER" ? "new" : "old";
+  if (m.end !== loc.filePosition || m.side !== expectedSide) return null;
+  return m;
 }
