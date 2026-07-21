@@ -662,6 +662,19 @@ textarea {
   user-select: none;
 }
 
+/* タイムライン（縦線）の外に置くマージボックス・投稿欄。左端はカードに揃える。 */
+.conv-after-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-left: 56px;
+  margin-top: 16px;
+}
+.no-description {
+  color: var(--fg-muted);
+  font-style: italic;
+}
+
 /* GitHub の Add a comment ボックス */
 .add-comment-box {
   display: flex;

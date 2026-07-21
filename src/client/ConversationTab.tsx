@@ -1,13 +1,14 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { fetchDifferences, fetchComments } from "./api";
+import { fetchDifferences, fetchComments, fetchPull } from "./api";
 import { ApprovalBar } from "./ApprovalBar";
 import { Avatar } from "./Avatar";
 import { AddCommentForm } from "./AddCommentForm";
 import { ConversationSection } from "./ConversationSection";
 import { MergeBar } from "./MergeBar";
 import { participantNames } from "./participants";
+import { formatDate } from "./dates";
 import { useT } from "./i18n/useT";
 import { apiErrorMessage } from "./i18n/errors";
 import type { CommentThread } from "../shared/types";
@@ -28,8 +29,44 @@ function ParticipantsSection({ threads }: { threads: CommentThread[] }) {
   );
 }
 
-// Conversation タブ: GitHub と同じ2カラム。左はタイムライン（PR全体コメント＋コードへの
-// レビュースレッド）→ マージボックス → コメント投稿。右はサイドバー（Reviewers/Participants）。
+// PR 本文（description）をタイムライン先頭の吹き出しで表示する（GitHub の最初のコメント相当）。
+function PrDescription({ repo, prId }: { repo: string; prId: string }) {
+  const { t, locale } = useT();
+  const { data } = useQuery({
+    queryKey: ["pull", repo, prId],
+    queryFn: () => fetchPull(repo, prId),
+  });
+  const pr = data?.pullRequest;
+  if (!pr) return null;
+  const author = pr.authorArn?.split("/").pop() ?? "unknown";
+  const date = formatDate(pr.creationDate, locale);
+  return (
+    <div className="timeline-item">
+      <Avatar name={author} size={40} />
+      <div className="thread">
+        <div className="comment-root">
+          <div className="bubble-head">
+            <strong>{author}</strong>{" "}
+            <span className="comment-date">
+              {date ? t("conv.commented.with", { date }) : t("conv.commented.plain")}
+            </span>
+          </div>
+          <div className="comment-body">
+            {pr.description ? (
+              pr.description
+            ) : (
+              <span className="no-description">{t("conv.noDescription")}</span>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// Conversation タブ: GitHub と同じ2カラム。左はタイムライン（PR本文＋PR全体コメント＋
+// コードへのレビュースレッド）→ タイムライン外にマージボックス → コメント投稿。
+// 右はサイドバー（Reviewers/Participants）。
 // PR 全体コメント投稿には PR 本来の destination×source 対が要るため overall 差分を使う。
 // 同じコメントは Files changed にインライン表示もされる（GitHub 同様、タブが別なので二重表示なし）。
 export function ConversationTab({ repo, prId }: { repo: string; prId: string }) {
@@ -54,6 +91,7 @@ export function ConversationTab({ repo, prId }: { repo: string; prId: string }) 
           </div>
         ) : null}
         <div className="conv-timeline">
+          <PrDescription repo={repo} prId={prId} />
           {diffQ.data ? (
             <ConversationSection
               repo={repo}
@@ -63,18 +101,17 @@ export function ConversationTab({ repo, prId }: { repo: string; prId: string }) 
               afterCommit={diffQ.data.afterCommit}
             />
           ) : null}
-          <div className="timeline-item">
-            <MergeBar repo={repo} prId={prId} />
-          </div>
+        </div>
+        {/* マージボックスと投稿欄はタイムライン（縦線）の外に置く。左端はカードに揃える。 */}
+        <div className="conv-after-timeline">
+          <MergeBar repo={repo} prId={prId} />
           {diffQ.data ? (
-            <div className="timeline-item">
-              <AddCommentForm
-                repo={repo}
-                prId={prId}
-                beforeCommit={diffQ.data.beforeCommit}
-                afterCommit={diffQ.data.afterCommit}
-              />
-            </div>
+            <AddCommentForm
+              repo={repo}
+              prId={prId}
+              beforeCommit={diffQ.data.beforeCommit}
+              afterCommit={diffQ.data.afterCommit}
+            />
           ) : null}
         </div>
       </div>
