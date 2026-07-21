@@ -469,3 +469,82 @@ textarea {
   background: var(--bg-canvas);
   color: var(--fg);
 }
+
+/* PR tabs (GitHub-style Conversation / Commits / Files changed) */
+.pr-tabs {
+  display: flex;
+  gap: 8px;
+  border-bottom: 1px solid var(--border);
+  margin: 16px 0;
+}
+.pr-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  margin-bottom: -1px;
+  color: var(--fg);
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+  border-radius: 6px 6px 0 0;
+  font-size: 14px;
+}
+.pr-tab:hover {
+  background: var(--bg-inset);
+}
+.pr-tab.active {
+  font-weight: 600;
+  border-bottom-color: var(--accent);
+}
+.pr-tab-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  padding: 0 6px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--fg);
+  background: var(--bg-inset);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
+.pr-tab.active .pr-tab-count {
+  background: var(--bg-canvas);
+}
+
+/* Commit list (Commits tab) */
+.commit-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.commit-list li + li {
+  border-top: 1px solid var(--border);
+}
+.commit-list-item {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 10px 12px;
+  color: var(--fg);
+  text-decoration: none;
+}
+.commit-list-item:hover {
+  background: var(--bg-inset);
+}
+.commit-list-item code {
+  flex-shrink: 0;
+  color: var(--fg-muted);
+  font-size: 12px;
+}
+.commit-list-msg {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

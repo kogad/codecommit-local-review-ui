@@ -2,25 +2,19 @@
 
 import { use, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { DiffModeEnum } from "@git-diff-view/react";
-import {
-  fetchDifferences,
-  fetchComments,
-  fetchPrCommits,
-  fetchDiffBetween,
-} from "@/src/client/api";
+import { fetchDifferences, fetchComments, fetchPrCommits } from "@/src/client/api";
 import { PrHeader } from "@/src/client/PrHeader";
-import { DiffPanel } from "@/src/client/DiffPanel";
-import { ConversationSection } from "@/src/client/ConversationSection";
-import { MergeBar } from "@/src/client/MergeBar";
+import { PrTabBar } from "@/src/client/PrTabBar";
+import { ConversationTab } from "@/src/client/ConversationTab";
+import { CommitsTab } from "@/src/client/CommitsTab";
+import { FilesChangedTab } from "@/src/client/FilesChangedTab";
+import { parseTab, type Tab } from "@/src/client/prTabs";
 import { useSystemTheme } from "@/src/client/useSystemTheme";
 import { useT } from "@/src/client/i18n/useT";
 import { apiErrorMessage } from "@/src/client/i18n/errors";
-
-function firstLine(message: string): string {
-  return message.split("\n")[0];
-}
 
 export default function PrDetailPage({
   params,
@@ -28,65 +22,34 @@ export default function PrDetailPage({
   params: Promise<{ repo: string; prId: string }>;
 }) {
   const { repo, prId } = use(params);
-  const { t, locale } = useT();
+  const { t } = useT();
   const theme = useSystemTheme();
-  const [selectedCommit, setSelectedCommit] = useState<string | null>(null);
+  const searchParams = useSearchParams();
+  const tab = parseTab(searchParams.get("tab"));
+  const selectedCommit = searchParams.get("commit");
+  // mode / collapsed は page-level に保持し、タブ切替（Page が unmount しない限り）で維持する。
   const [mode, setMode] = useState<DiffModeEnum>(DiffModeEnum.Unified);
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
 
+  // タブバーのカウント用（各タブと同じクエリキーを共有し重複フェッチしない）。
   const commitsQ = useQuery({
     queryKey: ["pr-commits", repo, prId],
     queryFn: () => fetchPrCommits(repo, prId),
-  });
-  const commit = commitsQ.data?.commits.find((c) => c.commitId === selectedCommit) ?? null;
-
-  // 全体差分（PR の destination×source。コメント可）か、単一コミット（parent×commit。閲覧のみ）か
-  const { data, isPending, error } = useQuery({
-    queryKey: ["diffs", repo, prId, selectedCommit ?? "all"],
-    queryFn: () =>
-      commit
-        ? fetchDiffBetween(repo, commit.parentId, commit.commitId)
-        : fetchDifferences(repo, prId),
-    enabled: selectedCommit === null || commit !== null,
   });
   const commentsQ = useQuery({
     queryKey: ["comments", repo, prId],
     queryFn: () => fetchComments(repo, prId),
   });
-  // 会話（PR全体コメント）の投稿は、表示中のコミットに関わらず常に PR 本来の
-  // destination×source 対で行う（キーが "all" と同一なので全体表示時は重複フェッチしない）。
-  const allDiffQ = useQuery({
+  const overallQ = useQuery({
     queryKey: ["diffs", repo, prId, "all"],
     queryFn: () => fetchDifferences(repo, prId),
   });
 
-  if (isPending) return <main className="container">{t("pr.filesLoading")}</main>;
-  if (error) {
-    return (
-      <main className="container">
-        <div className="banner-error">
-          {t("common.errorWith", { msg: apiErrorMessage(error, t) })}
-        </div>
-      </main>
-    );
-  }
-
-  const commentable = selectedCommit === null;
-  const threads = commentable ? (commentsQ.data?.threads ?? []) : [];
-
-  // コミット単位表示中の前後移動。コミット同士だけを行き来し、全体差分には入らない
-  // （commits は新しい順。index 0 = 最新）。
-  const commits = commitsQ.data?.commits ?? [];
-  const index = selectedCommit ? commits.findIndex((c) => c.commitId === selectedCommit) : -1;
-  const canGoOlder = index >= 0 && index < commits.length - 1;
-  const canGoNewer = index > 0;
-  const goOlder = () => {
-    if (canGoOlder) setSelectedCommit(commits[index + 1].commitId);
+  const counts: Record<Tab, number | undefined> = {
+    conversation: commentsQ.data?.threads.length,
+    commits: commitsQ.data?.commits.length,
+    files: overallQ.data?.files.length,
   };
-  const goNewer = () => {
-    if (canGoNewer) setSelectedCommit(commits[index - 1].commitId);
-  };
-  const enterCommitMode = () => setSelectedCommit(selectedCommit ?? commits[0]?.commitId ?? null);
 
   return (
     <main className="container">
@@ -99,112 +62,31 @@ export default function PrDetailPage({
           {t("pr.commentsError", { msg: apiErrorMessage(commentsQ.error, t) })}
         </div>
       ) : null}
-      <DiffPanel
-        repo={repo}
-        prId={prId}
-        files={data.files}
-        beforeCommit={data.beforeCommit}
-        afterCommit={data.afterCommit}
-        threads={threads}
-        commentable={commentable}
-        theme={theme}
-        mode={mode}
-        setMode={setMode}
-        collapsed={collapsed}
-        setCollapsed={setCollapsed}
-        keyPrefix={selectedCommit ?? "all"}
-        toolbarStart={
-          <>
-            <span className="view-switch">
-              <button
-                type="button"
-                className={commentable ? "gh-btn active" : "gh-btn"}
-                onClick={() => setSelectedCommit(null)}
-              >
-                {t("diff.overall")}
-              </button>
-              <button
-                type="button"
-                className={!commentable ? "gh-btn active" : "gh-btn"}
-                onClick={enterCommitMode}
-                disabled={commits.length === 0}
-              >
-                {t("diff.byCommit")}
-              </button>
-            </span>
-            {commentable ? (
-              <span className="pr-meta">{t("diff.commitsCount", { n: commits.length })}</span>
-            ) : (
-              <span className="commit-nav">
-                <button
-                  type="button"
-                  className="gh-btn"
-                  onClick={goOlder}
-                  disabled={!canGoOlder}
-                  title={t("diff.older")}
-                >
-                  ←
-                </button>
-                <select
-                  value={selectedCommit ?? ""}
-                  onChange={(e) => setSelectedCommit(e.target.value || commits[0]?.commitId)}
-                >
-                  {commits.map((c) => (
-                    <option key={c.commitId} value={c.commitId}>
-                      {c.commitId.slice(0, 7)} {firstLine(c.message)}
-                    </option>
-                  ))}
-                </select>
-                <button
-                  type="button"
-                  className="gh-btn"
-                  onClick={goNewer}
-                  disabled={!canGoNewer}
-                  title={t("diff.newer")}
-                >
-                  →
-                </button>
-                <span className="pr-meta">
-                  {commits.length - index} / {commits.length}
-                </span>
-              </span>
-            )}
-            {!commentable ? <span className="pr-meta">{t("diff.commitReadonly")}</span> : null}
-          </>
-        }
-        info={
-          commit ? (
-            <div className="commit-info">
-              <div className="commit-msg">{firstLine(commit.message)}</div>
-              <div className="meta">
-                <code>{commit.commitId.slice(0, 7)}</code>
-                {commit.authorName ? ` · ${commit.authorName}` : ""}
-                {commit.date
-                  ? ` · ${new Date(commit.date).toLocaleString(locale === "ja" ? "ja-JP" : "en-US")}`
-                  : ""}
-              </div>
-              {commit.message.includes("\n") &&
-              commit.message.split("\n").slice(1).join("\n").trim() ? (
-                <pre className="commit-body">
-                  {commit.message.split("\n").slice(1).join("\n").trim()}
-                </pre>
-              ) : null}
-            </div>
-          ) : null
-        }
-      >
-        {allDiffQ.data ? (
-          <ConversationSection
-            repo={repo}
-            prId={prId}
-            threads={commentsQ.data?.threads ?? []}
-            renderedFilePaths={allDiffQ.data.files.map((f) => f.path)}
-            beforeCommit={allDiffQ.data.beforeCommit}
-            afterCommit={allDiffQ.data.afterCommit}
-          />
-        ) : null}
-        <MergeBar repo={repo} prId={prId} />
-      </DiffPanel>
+      <PrTabBar activeTab={tab} counts={counts} />
+      {tab === "conversation" ? <ConversationTab repo={repo} prId={prId} /> : null}
+      {tab === "commits" ? (
+        <CommitsTab
+          repo={repo}
+          prId={prId}
+          selectedCommit={selectedCommit}
+          theme={theme}
+          mode={mode}
+          setMode={setMode}
+          collapsed={collapsed}
+          setCollapsed={setCollapsed}
+        />
+      ) : null}
+      {tab === "files" ? (
+        <FilesChangedTab
+          repo={repo}
+          prId={prId}
+          theme={theme}
+          mode={mode}
+          setMode={setMode}
+          collapsed={collapsed}
+          setCollapsed={setCollapsed}
+        />
+      ) : null}
     </main>
   );
 }

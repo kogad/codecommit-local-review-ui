@@ -43,6 +43,13 @@ const en = {
   "diff.binaryNote": "Binary file — diff not shown (changed).",
   "diff.tooLargeNote": "File too large (>6 MiB) — diff not shown (changed).",
 
+  "tab.conversation": "Conversation",
+  "tab.commits": "Commits",
+  "tab.files": "Files changed",
+  "commits.backToList": "← All commits",
+  "commits.empty": "No commits.",
+  "commits.notFound": "That commit was not found. It may belong to a different revision.",
+
   "approval.label": "Approval:",
   "approval.loadError": "Failed to load approval state: {msg}",
   "approval.none": "No approvers",
@@ -127,6 +134,13 @@ const ja: Dict = {
   "diff.fileLoading": "ファイルを読み込み中…",
   "diff.binaryNote": "バイナリファイルのため差分は表示しません（変更あり）。",
   "diff.tooLargeNote": "大きすぎるファイル（6MiB超）のため差分は表示しません（変更あり）。",
+
+  "tab.conversation": "会話",
+  "tab.commits": "コミット",
+  "tab.files": "変更ファイル",
+  "commits.backToList": "← コミット一覧へ",
+  "commits.empty": "コミットはありません。",
+  "commits.notFound": "そのコミットは見つかりませんでした。別リビジョンの可能性があります。",
 
   "approval.label": "承認:",
   "approval.loadError": "承認状態の取得に失敗しました: {msg}",
