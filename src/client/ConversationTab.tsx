@@ -29,9 +29,9 @@ function ParticipantsSection({ threads }: { threads: CommentThread[] }) {
   );
 }
 
-// PR 本文（description）。GitHub の PR 先頭の吹き出し（アバター + 「author が date に
-// コメント」ヘッダー + 本文）と同じ見た目にしつつ、会話タイムライン（縦線）の外＝上に
-// 置き、その下に会話がぶら下がる形にする。返信欄は持たない。
+// PR 本文（description）。GitHub 風の吹き出しカード（ヘッダーバー + 本文）を
+// 本文カラム全幅で会話タイムライン（縦線）の上に置き、その下に会話がぶら下がる。
+// コメントとは別物なので、アバター字下げも返信欄も持たない。
 function PrDescription({ repo, prId }: { repo: string; prId: string }) {
   const { t, locale } = useT();
   const { data } = useQuery({
@@ -43,14 +43,13 @@ function PrDescription({ repo, prId }: { repo: string; prId: string }) {
   const author = pr.authorArn?.split("/").pop() ?? "unknown";
   const date = formatDate(pr.creationDate, locale);
   return (
-    <div className="timeline-item pr-description">
-      <Avatar name={author} size={40} />
+    <div className="pr-description">
       <div className="thread">
         <div className="comment-root">
           <div className="bubble-head">
             <strong>{author}</strong>{" "}
             <span className="comment-date">
-              {date ? t("conv.commented.with", { date }) : t("conv.commented.plain")}
+              {date ? t("conv.opened.with", { date }) : t("conv.opened.plain")}
             </span>
           </div>
           <div className="comment-body">

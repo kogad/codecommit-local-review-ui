@@ -670,14 +670,20 @@ textarea {
   user-select: none;
 }
 
-/* マージボックス: コメントの字下げ（56px）から外し、本文カラム全幅で目立たせる */
+/* PR 本文: コメントの字下げ無し・本文カラム全幅の吹き出しカード */
+.pr-description {
+  margin-bottom: 16px;
+}
+.pr-description .thread {
+  margin: 0;
+  font-size: 15px;
+}
+
+/* マージボックス・投稿欄: コメントの字下げ（56px）から外し、本文カラム全幅で目立たせる */
 .merge-section {
   margin-top: 16px;
 }
-
-/* タイムライン（縦線）の外に置く投稿欄。左端はコメントカードに揃える。 */
 .conv-after-timeline {
-  padding-left: 56px;
   margin-top: 16px;
 }
 .no-description {
