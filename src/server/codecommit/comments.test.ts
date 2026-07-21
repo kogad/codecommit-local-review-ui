@@ -21,7 +21,14 @@ describe("getComments", () => {
             location: { filePath: "README.md", filePosition: 7, relativeFileVersion: "AFTER" },
             beforeCommitId: "d",
             afterCommitId: "s",
-            comments: [{ commentId: "c1", content: "hi", authorArn: "arn:x" }],
+            comments: [
+              {
+                commentId: "c1",
+                content: "hi",
+                authorArn: "arn:x",
+                creationDate: new Date("2026-07-13T10:00:00Z"),
+              },
+            ],
           },
         ],
         nextToken: "t1",
@@ -37,14 +44,28 @@ describe("getComments", () => {
         location: { filePath: "README.md", filePosition: 7, relativeFileVersion: "AFTER" },
         beforeCommitId: "d",
         afterCommitId: "s",
-        comments: [{ commentId: "c1", content: "hi", authorArn: "arn:x", inReplyTo: undefined }],
+        comments: [
+          {
+            commentId: "c1",
+            content: "hi",
+            authorArn: "arn:x",
+            inReplyTo: undefined,
+            creationDate: "2026-07-13T10:00:00.000Z",
+          },
+        ],
       },
       {
         location: undefined,
         beforeCommitId: undefined,
         afterCommitId: undefined,
         comments: [
-          { commentId: "c2", content: "general", authorArn: undefined, inReplyTo: undefined },
+          {
+            commentId: "c2",
+            content: "general",
+            authorArn: undefined,
+            inReplyTo: undefined,
+            creationDate: undefined,
+          },
         ],
       },
     ]);

@@ -11,7 +11,13 @@ type RawThread = {
   location?: { filePath?: string; filePosition?: number; relativeFileVersion?: string };
   beforeCommitId?: string;
   afterCommitId?: string;
-  comments?: { commentId?: string; content?: string; authorArn?: string; inReplyTo?: string }[];
+  comments?: {
+    commentId?: string;
+    content?: string;
+    authorArn?: string;
+    inReplyTo?: string;
+    creationDate?: Date;
+  }[];
 };
 
 export async function getComments(
@@ -42,6 +48,7 @@ export async function getComments(
       content: c.content ?? "",
       authorArn: c.authorArn,
       inReplyTo: c.inReplyTo,
+      creationDate: c.creationDate?.toISOString(),
     })),
   }));
 }

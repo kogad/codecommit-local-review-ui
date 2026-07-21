@@ -50,6 +50,7 @@ export type PrComment = {
   content: string;
   authorArn?: string;
   inReplyTo?: string;
+  creationDate?: string;
 };
 
 export type CommentThread = {
