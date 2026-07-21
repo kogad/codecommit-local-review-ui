@@ -81,3 +81,10 @@ dev server（port 3001 / repo `local-review-ui-test` / PR #1 / profile `personal
 4. ブラウザ戻る／リロードでタブ・選択コミットが復元。
 5. **タブ切替で mode/collapsed が維持されるか実測**（維持されない＝Page remount なら `window.history.pushState` へ切替）。ネットワーク再取得の有無も観察。
 6. 差分エンドポイントを壊しても Conversation/Merge が生きている（タブ単位 error）。
+
+### 検証結果（2026-07-21、Playwright / port 3001 / PR #1）
+- 既定 Conversation・Files（ツリー＋差分＋インラインコメント）・Commits（一覧→読取専用詳細、当該コミット差分のみ）・戻るリンク・ディープリンク/ブラウザ戻る：**すべて OK**。
+- **mode（Split）はタブ往復後も保持** → `<Link>` は Page を remount しない。**`window.history.pushState` への切替は不要**。
+- 不明 `?commit=` SHA は not-found を表示し PR 全体差分を誤表示しない：**OK**。
+- コンソールエラー 0（既存の無害な警告 `not support current lang: mod yet` のみ）。
+- `pnpm build` は `/repos/[repo]/pulls/[prId]` を `ƒ Dynamic` として通過（Suspense 不要を実証）。
