@@ -945,6 +945,6 @@ textarea {
   color: var(--fg);
 }
 .snippet-more {
-  padding: 2px 10px 2px 64px;
+  padding: 2px 10px 2px 108px; /* 行番号2列(44px×2) + マーカー(20px) に揃える */
   color: var(--fg-muted);
 }

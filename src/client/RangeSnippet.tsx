@@ -3,7 +3,7 @@
 import { useId, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { fetchFile } from "./api";
-import { snippetLineTypes, type SnippetLineType } from "./snippetDiff";
+import { snippetDiffRows, type SnippetRow } from "./snippetDiff";
 import { useT } from "./i18n/useT";
 import type { RangeSide } from "../shared/comment-range";
 
@@ -50,14 +50,17 @@ export function RangeSnippet({
     enabled: open,
     retry: false,
   });
-  const lineTypes: SnippetLineType[] | null = useMemo(() => {
+  // GitHub と同じ unified diff の断片（削除行も含む）。反対側が未取得の間や
+  // 範囲が解決できないときは null → 色無しの素の行表示にフォールバックする。
+  const rows: SnippetRow[] | null = useMemo(() => {
     if (q.data?.kind !== "text") return null;
     // 反対側が取得エラー = そのコミットにファイルが無い（追加/削除）とみなし、空ファイルと比較する。
     const otherText = otherQ.data?.kind === "text" ? otherQ.data.content : otherQ.error ? "" : null;
     if (otherText === null) return null;
     const beforeText = side === "new" ? otherText : q.data.content;
     const afterText = side === "new" ? q.data.content : otherText;
-    return snippetLineTypes(path, beforeText, afterText, side, start, end);
+    const r = snippetDiffRows(path, beforeText, afterText, side, start, end);
+    return r.length > 0 ? r : null;
   }, [q.data, otherQ.data, otherQ.error, path, side, start, end]);
 
   const toggle = (
@@ -80,7 +83,27 @@ export function RangeSnippet({
     body = <p className="diff-card-note">{t("diff.fileLoading")}</p>;
   } else if (q.error || q.data?.kind !== "text") {
     body = <p className="diff-card-note">{t("snippet.unavailable")}</p>;
+  } else if (rows) {
+    // unified diff 断片（GitHub 同様、旧/新の行番号2列 + +/- マーカー + diff 背景色）
+    const shown = rows.slice(0, MAX_SNIPPET_LINES);
+    const hidden = rows.length - shown.length;
+    body = (
+      <pre className="snippet-code">
+        {shown.map((r, i) => (
+          <div key={i} className={`snippet-line ${r.type}`}>
+            <span className="snippet-ln">{r.oldNo ?? ""}</span>
+            <span className="snippet-ln">{r.newNo ?? ""}</span>
+            <span className="snippet-marker">
+              {r.type === "add" ? "+" : r.type === "del" ? "-" : " "}
+            </span>
+            <span className="snippet-src">{r.text}</span>
+          </div>
+        ))}
+        {hidden > 0 ? <div className="snippet-more">{t("snippet.more", { n: hidden })}</div> : null}
+      </pre>
+    );
   } else {
+    // diff を構成できない場合のフォールバック: コメント対象側の素の行（色無し）。
     // 末尾の改行が生む「幻の空行」を落としてから範囲を判定する。
     const raw = q.data.content.split("\n");
     const lines = raw.length > 0 && raw[raw.length - 1] === "" ? raw.slice(0, -1) : raw;
@@ -93,17 +116,12 @@ export function RangeSnippet({
       const hidden = to - from - shown.length;
       body = (
         <pre className="snippet-code">
-          {shown.map((ln, i) => {
-            const type = lineTypes?.[i] ?? "ctx";
-            const marker = type === "add" ? "+" : type === "del" ? "-" : " ";
-            return (
-              <div key={from + i} className={`snippet-line ${type}`}>
-                <span className="snippet-ln">{from + i + 1}</span>
-                <span className="snippet-marker">{marker}</span>
-                <span className="snippet-src">{ln.replace(/\r$/, "")}</span>
-              </div>
-            );
-          })}
+          {shown.map((ln, i) => (
+            <div key={from + i} className="snippet-line ctx">
+              <span className="snippet-ln">{from + i + 1}</span>
+              <span className="snippet-src">{ln.replace(/\r$/, "")}</span>
+            </div>
+          ))}
           {hidden > 0 ? (
             <div className="snippet-more">{t("snippet.more", { n: hidden })}</div>
           ) : null}
