@@ -49,6 +49,8 @@ const en = {
   "tab.files": "Files changed",
   "commits.backToList": "← All commits",
   "commits.empty": "No commits.",
+  "commits.on": "Commits on {date}",
+  "commits.committed": "{author} committed",
   "commits.notFound": "That commit was not found. It may belong to a different revision.",
 
   "approval.label": "Approval:",
@@ -154,6 +156,8 @@ const ja: Dict = {
   "tab.files": "変更ファイル",
   "commits.backToList": "← コミット一覧へ",
   "commits.empty": "コミットはありません。",
+  "commits.on": "{date} のコミット",
+  "commits.committed": "{author} がコミット",
   "commits.notFound": "そのコミットは見つかりませんでした。別リビジョンの可能性があります。",
 
   "approval.label": "承認:",

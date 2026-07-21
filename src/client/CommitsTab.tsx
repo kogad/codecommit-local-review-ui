@@ -6,6 +6,9 @@ import { useQuery } from "@tanstack/react-query";
 import type { DiffModeEnum } from "@git-diff-view/react";
 import { fetchPrCommits, fetchDiffBetween } from "./api";
 import { DiffPanel } from "./DiffPanel";
+import { groupCommitsByDate } from "./commitGroups";
+import { formatDate } from "./dates";
+import { Octicon } from "./icons";
 import { useT } from "./i18n/useT";
 import { apiErrorMessage } from "./i18n/errors";
 import type { UiTheme } from "./useSystemTheme";
@@ -60,27 +63,36 @@ export function CommitsTab({
       );
     }
     if (commits.length === 0) return <p className="diff-card-note">{t("commits.empty")}</p>;
+    // GitHub の Commits タブ風: 日付見出し（Commits on <date>）ごとにカードを束ねる。
+    const groups = groupCommitsByDate(commits, (iso) => formatDate(iso, locale));
     return (
-      <ul className="commit-list">
-        {commits.map((c) => (
-          <li key={c.commitId}>
-            <Link
-              href={`?tab=commits&commit=${c.commitId}`}
-              scroll={false}
-              className="commit-list-item"
-            >
-              <code>{c.commitId.slice(0, 7)}</code>
-              <span className="commit-list-msg">{firstLine(c.message)}</span>
-              <span className="pr-meta">
-                {c.authorName ?? ""}
-                {c.date
-                  ? ` · ${new Date(c.date).toLocaleString(locale === "ja" ? "ja-JP" : "en-US")}`
-                  : ""}
-              </span>
-            </Link>
-          </li>
+      <div>
+        {groups.map((g, gi) => (
+          <div className="commit-date-group" key={g.label ?? `nodate-${gi}`}>
+            <div className="commits-date-head">
+              <Octicon name="git-commit" />
+              {g.label ? t("commits.on", { date: g.label }) : t("tab.commits")}
+            </div>
+            <ul className="commit-cards">
+              {g.commits.map((c) => (
+                <li className="commit-card" key={c.commitId}>
+                  <Link href={`?tab=commits&commit=${c.commitId}`} scroll={false}>
+                    <span className="commit-card-main">
+                      <span className="msg">{firstLine(c.message)}</span>
+                      {c.authorName ? (
+                        <span className="meta">
+                          {t("commits.committed", { author: c.authorName })}
+                        </span>
+                      ) : null}
+                    </span>
+                    <code className="sha">{c.commitId.slice(0, 7)}</code>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
         ))}
-      </ul>
+      </div>
     );
   }
 
