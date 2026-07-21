@@ -4,6 +4,7 @@ import { useRef, useLayoutEffect } from "react";
 import { useT } from "./i18n/useT";
 import { useDraft } from "./useDraft";
 import { draftKey } from "./drafts";
+import { threadRangeMarker, stripRangeMarker } from "../shared/comment-range";
 import type { CommentThread } from "../shared/types";
 
 function shortArn(arn?: string): string | undefined {
@@ -26,6 +27,12 @@ export function ThreadBlock({
   const taRef = useRef<HTMLTextAreaElement>(null);
   const { t } = useT();
 
+  // 範囲コメントなら本文先頭のマーカーをバッジ化し、root の表示からは生マーカーを除く。
+  const range = threadRangeMarker(thread);
+  const markerRootId = range
+    ? (thread.comments.find((c) => !c.inReplyTo) ?? thread.comments[0])?.commentId
+    : undefined;
+
   // 入力内容に追従して高さを自動調整する（最短2行は CSS の min-height で担保）。
   useLayoutEffect(() => {
     const el = taRef.current;
@@ -37,10 +44,15 @@ export function ThreadBlock({
   return (
     <div className="thread">
       {label ? <div className="thread-meta">{label}</div> : null}
+      {range ? (
+        <div className="thread-range">
+          📌 L{range.start}–L{range.end} ({range.side})
+        </div>
+      ) : null}
       {thread.comments.map((c) => (
         <div key={c.commentId} className={c.inReplyTo ? "thread-comment reply" : "thread-comment"}>
           {c.authorArn ? <strong>{shortArn(c.authorArn)}: </strong> : null}
-          {c.content}
+          {c.commentId === markerRootId ? stripRangeMarker(c.content) : c.content}
         </div>
       ))}
       <form

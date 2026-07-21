@@ -2,7 +2,7 @@
 
 import { useMemo, useEffect } from "react";
 import {
-  DiffView,
+  DiffViewWithMultiSelect,
   DiffModeEnum,
   SplitSide,
   getLang,
@@ -13,6 +13,7 @@ import "@git-diff-view/react/styles/diff-view.css";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { postComment, postReply } from "./api";
 import { sideToRelativeFileVersion } from "../shared/comment-position";
+import { prependRangeMarker, type RangeSide } from "../shared/comment-range";
 import { ThreadBlock } from "./ThreadBlock";
 import { useT } from "./i18n/useT";
 import { apiErrorMessage } from "./i18n/errors";
@@ -108,7 +109,7 @@ export function GitHubDiff({
   }, [diffFile, threads, filePath]);
 
   return (
-    <DiffView<CommentThread[]>
+    <DiffViewWithMultiSelect<CommentThread[]>
       diffFile={diffFile}
       diffViewMode={mode}
       diffViewTheme={theme}
@@ -116,7 +117,8 @@ export function GitHubDiff({
       diffViewWrap={false}
       diffViewFontSize={13}
       diffViewAddWidget={commentable}
-      renderWidgetLine={({ side, lineNumber, onClose }) => (
+      enableMultiSelect={commentable}
+      renderWidgetLine={({ side, lineNumber, fromLineNumber, onClose }) => (
         <InlineCommentForm
           repo={repo}
           prId={prId}
@@ -124,7 +126,9 @@ export function GitHubDiff({
           relativeFileVersion={sideToRelativeFileVersion(
             side === SplitSide.new ? "modified" : "original",
           )}
+          side={side === SplitSide.new ? "new" : "old"}
           lineNumber={lineNumber}
+          fromLine={fromLineNumber}
           beforeCommit={beforeCommit}
           afterCommit={afterCommit}
           onClose={onClose}
@@ -158,7 +162,9 @@ function InlineCommentForm({
   prId,
   filePath,
   relativeFileVersion,
+  side,
   lineNumber,
+  fromLine,
   beforeCommit,
   afterCommit,
   onClose,
@@ -168,28 +174,45 @@ function InlineCommentForm({
   prId: string;
   filePath: string;
   relativeFileVersion: RelativeFileVersion;
+  side: RangeSide;
   lineNumber: number;
+  fromLine: number;
   beforeCommit: string;
   afterCommit: string;
   onClose: () => void;
   onPosted: () => void;
 }) {
+  // 範囲の始端/終端。コメントは終端行（lineNumber）にアンカーする（GitHub 準拠）。
+  const start = Math.min(fromLine, lineNumber);
+  const end = Math.max(fromLine, lineNumber);
+  const isRange = start !== end;
   const { text, setText, clear } = useDraft(
-    draftKey.inline(
-      repo,
-      prId,
-      beforeCommit,
-      afterCommit,
-      filePath,
-      relativeFileVersion,
-      lineNumber,
-    ),
+    isRange
+      ? draftKey.inlineRange(
+          repo,
+          prId,
+          beforeCommit,
+          afterCommit,
+          filePath,
+          relativeFileVersion,
+          start,
+          end,
+        )
+      : draftKey.inline(
+          repo,
+          prId,
+          beforeCommit,
+          afterCommit,
+          filePath,
+          relativeFileVersion,
+          lineNumber,
+        ),
   );
   const { t } = useT();
   const mutation = useMutation({
     mutationFn: (content: string) =>
       postComment(repo, prId, {
-        content,
+        content: prependRangeMarker(content, { start, end, side }),
         beforeCommitId: beforeCommit,
         afterCommitId: afterCommit,
         location: { filePath, filePosition: lineNumber, relativeFileVersion },
@@ -210,7 +233,9 @@ function InlineCommentForm({
       }}
     >
       <div>
-        {t("comment.at", { path: filePath, version: relativeFileVersion, line: lineNumber })}
+        {isRange
+          ? t("comment.atRange", { path: filePath, version: relativeFileVersion, start, end })
+          : t("comment.at", { path: filePath, version: relativeFileVersion, line: lineNumber })}
       </div>
       <textarea
         rows={2}
