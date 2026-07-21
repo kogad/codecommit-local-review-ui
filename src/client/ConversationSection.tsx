@@ -84,12 +84,15 @@ export function ConversationSection({
             // スニペットはコメント作成時点の commit 対で取得する（旧リビジョンの誤参照を防ぐ）。
             const before = th.beforeCommitId ?? beforeCommit;
             const after = th.afterCommitId ?? afterCommit;
-            // 範囲は ThreadBlock のバッジが示すので、ヘッダーは範囲を重複表示しない。
-            const label = range
-              ? loc.filePath
-              : `${loc.filePath} : ${loc.relativeFileVersion} ${loc.filePosition}`;
+            const lineLabel = start === end ? `L${start}` : `L${start}–L${end}`;
             return (
               <div className="conv-located" key={th.comments[0]?.commentId ?? "empty"}>
+                <div className="conv-located-head">
+                  <span className="conv-file">{loc.filePath}</span>
+                  <span className="conv-lines">
+                    {lineLabel} ({side})
+                  </span>
+                </div>
                 <RangeSnippet
                   repo={repo}
                   prId={prId}
@@ -101,10 +104,10 @@ export function ConversationSection({
                   afterCommit={after}
                 />
                 <ThreadBlock
-                  label={label}
                   thread={th}
                   disabled={reply.isPending}
                   onReply={onReplyTo(th)}
+                  hideRange
                 />
               </div>
             );

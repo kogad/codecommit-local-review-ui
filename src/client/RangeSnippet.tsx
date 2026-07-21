@@ -31,7 +31,7 @@ export function RangeSnippet({
   afterCommit: string;
 }) {
   const { t } = useT();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(true); // 既定でコードを表示（折りたたみは可能）
   const regionId = useId();
   const rangeLabel = start === end ? `L${start}` : `L${start}–L${end}`;
   const commit = side === "new" ? afterCommit : beforeCommit;

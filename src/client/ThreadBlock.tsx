@@ -16,11 +16,14 @@ export function ThreadBlock({
   thread,
   onReply,
   disabled,
+  hideRange,
 }: {
   label?: string;
   thread: CommentThread;
   onReply: (content: string) => Promise<unknown>;
   disabled?: boolean;
+  // Conversation ではカードヘッダーが範囲を示すので、バッジを重複表示しない（マーカー除去は維持）。
+  hideRange?: boolean;
 }) {
   const rootId = rootCommentId(thread.comments);
   const { text, setText, clear } = useDraft(rootId ? draftKey.reply(rootId) : null);
@@ -42,7 +45,7 @@ export function ThreadBlock({
   return (
     <div className="thread">
       {label ? <div className="thread-meta">{label}</div> : null}
-      {range ? (
+      {range && !hideRange ? (
         <div className="thread-range">
           📌 L{range.start}–L{range.end} ({range.side})
         </div>
