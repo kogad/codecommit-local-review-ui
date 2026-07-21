@@ -842,9 +842,10 @@ textarea {
   color: var(--fg-muted);
   border-bottom: 1px solid var(--border);
 }
-/* card 内は枠を一本化（子要素の枠/角丸/余白を打ち消す） */
+/* card 内は枠を一本化（子要素の枠/角丸/余白を打ち消す）。
+   .range-snippet を positioned にしないことで、スニペットのトグルは
+   カード右上（ファイルパスのヘッダー行）に浮く（GitHub のケバブ位置）。 */
 .conv-located .range-snippet {
-  position: relative;
   margin: 0;
   border-bottom: 1px solid var(--border);
 }
@@ -855,12 +856,13 @@ textarea {
 }
 .snippet-toggle {
   position: absolute;
-  top: 6px;
+  top: 7px;
   right: 8px;
   z-index: 1;
   font-size: 11px;
   padding: 1px 8px;
   opacity: 0.75;
+  line-height: 18px;
 }
 .snippet-toggle:hover {
   opacity: 1;
