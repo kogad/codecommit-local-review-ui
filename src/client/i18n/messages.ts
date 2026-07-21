@@ -70,6 +70,7 @@ const en = {
   "merge.conflict": "Cannot merge automatically due to conflicts. Resolve them locally.",
 
   "comment.at": "Comment on {path} : {version} line {line}",
+  "comment.atRange": "Comment on {path} : {version} lines {start}–{end}",
   "comment.cancel": "Cancel",
   "comment.submit": "Comment",
   "comment.reply": "Reply",
@@ -163,6 +164,7 @@ const ja: Dict = {
   "merge.conflict": "競合のため自動マージできません。ローカルで解決してください。",
 
   "comment.at": "{path} : {version} {line}行目にコメント",
+  "comment.atRange": "{path} : {version} {start}〜{end}行目にコメント",
   "comment.cancel": "キャンセル",
   "comment.submit": "コメント",
   "comment.reply": "返信",

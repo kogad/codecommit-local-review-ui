@@ -50,6 +50,19 @@ describe("draftKey", () => {
     expect(a).not.toBe(b);
   });
 
+  it("inlineRange は安定・start/end 変化で別キー", () => {
+    const a = draftKey.inlineRange("repo", "1", "b", "a", "src/x.ts", "AFTER", 10, 14);
+    expect(draftKey.inlineRange("repo", "1", "b", "a", "src/x.ts", "AFTER", 10, 14)).toBe(a);
+    expect(draftKey.inlineRange("repo", "1", "b", "a", "src/x.ts", "AFTER", 11, 14)).not.toBe(a);
+    expect(draftKey.inlineRange("repo", "1", "b", "a", "src/x.ts", "AFTER", 10, 15)).not.toBe(a);
+  });
+
+  it("inlineRange は同アンカーの単一行 inline と衝突しない", () => {
+    const range = draftKey.inlineRange("repo", "1", "b", "a", "src/x.ts", "AFTER", 10, 14);
+    expect(range).not.toBe(draftKey.inline("repo", "1", "b", "a", "src/x.ts", "AFTER", 14));
+    expect(range).not.toBe(draftKey.inline("repo", "1", "b", "a", "src/x.ts", "AFTER", 10));
+  });
+
   it("区切り文字を含む値でもキーが衝突しない（全セグメント encode）", () => {
     expect(draftKey.conversation("a:b", "c")).not.toBe(draftKey.conversation("a", "b:c"));
   });

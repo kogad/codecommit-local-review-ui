@@ -34,6 +34,29 @@ export const draftKey = {
       String(line),
     ]);
   },
+  // 範囲コメントの下書き。終端行が同じ単一行コメントと衝突しないよう start+end を含める。
+  inlineRange(
+    repo: string,
+    prId: string,
+    beforeCommit: string,
+    afterCommit: string,
+    filePath: string,
+    relativeFileVersion: string,
+    startLine: number,
+    endLine: number,
+  ): string {
+    return buildKey([
+      "inline-range",
+      repo,
+      prId,
+      beforeCommit,
+      afterCommit,
+      filePath,
+      relativeFileVersion,
+      String(startLine),
+      String(endLine),
+    ]);
+  },
   // 返信は thread の root comment id で一意（revision 非依存）。
   reply(rootCommentId: string): string {
     return buildKey(["reply", rootCommentId]);
