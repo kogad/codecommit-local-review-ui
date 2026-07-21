@@ -87,6 +87,7 @@ describe("getPullRequest", () => {
       pullRequest: {
         pullRequestId: "1",
         title: "Fix bug",
+        description: "PR body text",
         authorArn: "arn:aws:iam::111:user/alice",
         pullRequestStatus: "OPEN",
         pullRequestTargets: [
@@ -100,6 +101,7 @@ describe("getPullRequest", () => {
     expect(result).toEqual({
       pullRequestId: "1",
       title: "Fix bug",
+      description: "PR body text",
       authorArn: "arn:aws:iam::111:user/alice",
       pullRequestStatus: "OPEN",
       sourceReference: "refs/heads/feature",

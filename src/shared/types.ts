@@ -8,6 +8,7 @@ export type RepoSummary = {
 export type PullRequestSummary = {
   pullRequestId: string;
   title: string;
+  description?: string;
   authorArn?: string;
   pullRequestStatus?: string;
   sourceReference?: string;

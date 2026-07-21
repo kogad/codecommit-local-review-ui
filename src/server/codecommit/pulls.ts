@@ -31,6 +31,7 @@ function toSummary(pr: PullRequest | undefined, fallbackId: string): PullRequest
   return {
     pullRequestId: pr?.pullRequestId ?? fallbackId,
     title: pr?.title ?? "",
+    description: pr?.description,
     authorArn: pr?.authorArn,
     pullRequestStatus: pr?.pullRequestStatus,
     sourceReference: target?.sourceReference,
