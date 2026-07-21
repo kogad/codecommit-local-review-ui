@@ -1,8 +1,9 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { fetchFile } from "./api";
+import { snippetLineTypes, type SnippetLineType } from "./snippetDiff";
 import { useT } from "./i18n/useT";
 import type { RangeSide } from "../shared/comment-range";
 
@@ -35,11 +36,29 @@ export function RangeSnippet({
   const regionId = useId();
   const rangeLabel = start === end ? `L${start}` : `L${start}–L${end}`;
   const commit = side === "new" ? afterCommit : beforeCommit;
+  const otherCommit = side === "new" ? beforeCommit : afterCommit;
   const q = useQuery({
     queryKey: ["file", repo, prId, path, commit],
     queryFn: () => fetchFile(repo, prId, path, commit),
     enabled: open,
   });
+  // diff の背景色付けに使う反対側の全文（DiffFileCard とクエリキーを共有しキャッシュを再利用）。
+  // 取得できない場合（追加/削除ファイル等）は色無しで表示にフォールバックする。
+  const otherQ = useQuery({
+    queryKey: ["file", repo, prId, path, otherCommit],
+    queryFn: () => fetchFile(repo, prId, path, otherCommit),
+    enabled: open,
+    retry: false,
+  });
+  const lineTypes: SnippetLineType[] | null = useMemo(() => {
+    if (q.data?.kind !== "text") return null;
+    // 反対側が取得エラー = そのコミットにファイルが無い（追加/削除）とみなし、空ファイルと比較する。
+    const otherText = otherQ.data?.kind === "text" ? otherQ.data.content : otherQ.error ? "" : null;
+    if (otherText === null) return null;
+    const beforeText = side === "new" ? otherText : q.data.content;
+    const afterText = side === "new" ? q.data.content : otherText;
+    return snippetLineTypes(path, beforeText, afterText, side, start, end);
+  }, [q.data, otherQ.data, otherQ.error, path, side, start, end]);
 
   const toggle = (
     <button
@@ -74,12 +93,17 @@ export function RangeSnippet({
       const hidden = to - from - shown.length;
       body = (
         <pre className="snippet-code">
-          {shown.map((ln, i) => (
-            <div key={from + i} className="snippet-line">
-              <span className="snippet-ln">{from + i + 1}</span>
-              <span className="snippet-src">{ln.replace(/\r$/, "")}</span>
-            </div>
-          ))}
+          {shown.map((ln, i) => {
+            const type = lineTypes?.[i] ?? "ctx";
+            const marker = type === "add" ? "+" : type === "del" ? "-" : " ";
+            return (
+              <div key={from + i} className={`snippet-line ${type}`}>
+                <span className="snippet-ln">{from + i + 1}</span>
+                <span className="snippet-marker">{marker}</span>
+                <span className="snippet-src">{ln.replace(/\r$/, "")}</span>
+              </div>
+            );
+          })}
           {hidden > 0 ? (
             <div className="snippet-more">{t("snippet.more", { n: hidden })}</div>
           ) : null}
