@@ -8,7 +8,6 @@ import { AddCommentForm } from "./AddCommentForm";
 import { ConversationSection } from "./ConversationSection";
 import { MergeBar } from "./MergeBar";
 import { participantNames } from "./participants";
-import { formatDate } from "./dates";
 import { useT } from "./i18n/useT";
 import { apiErrorMessage } from "./i18n/errors";
 import type { CommentThread } from "../shared/types";
@@ -29,37 +28,23 @@ function ParticipantsSection({ threads }: { threads: CommentThread[] }) {
   );
 }
 
-// PR 本文（description）をタイムライン先頭の吹き出しで表示する（GitHub の最初のコメント相当）。
+// PR 本文（description）。コメントの吹き出しとは別の「本文ブロック」として
+// タイムラインの上に置き、その下に会話がぶら下がる形にする。
 function PrDescription({ repo, prId }: { repo: string; prId: string }) {
-  const { t, locale } = useT();
+  const { t } = useT();
   const { data } = useQuery({
     queryKey: ["pull", repo, prId],
     queryFn: () => fetchPull(repo, prId),
   });
   const pr = data?.pullRequest;
   if (!pr) return null;
-  const author = pr.authorArn?.split("/").pop() ?? "unknown";
-  const date = formatDate(pr.creationDate, locale);
   return (
-    <div className="timeline-item">
-      <Avatar name={author} size={40} />
-      <div className="thread">
-        <div className="comment-root">
-          <div className="bubble-head">
-            <strong>{author}</strong>{" "}
-            <span className="comment-date">
-              {date ? t("conv.commented.with", { date }) : t("conv.commented.plain")}
-            </span>
-          </div>
-          <div className="comment-body">
-            {pr.description ? (
-              pr.description
-            ) : (
-              <span className="no-description">{t("conv.noDescription")}</span>
-            )}
-          </div>
-        </div>
-      </div>
+    <div className="pr-description">
+      {pr.description ? (
+        pr.description
+      ) : (
+        <span className="no-description">{t("conv.noDescription")}</span>
+      )}
     </div>
   );
 }
@@ -90,8 +75,8 @@ export function ConversationTab({ repo, prId }: { repo: string; prId: string }) 
             {t("common.errorWith", { msg: apiErrorMessage(diffQ.error, t) })}
           </div>
         ) : null}
+        <PrDescription repo={repo} prId={prId} />
         <div className="conv-timeline">
-          <PrDescription repo={repo} prId={prId} />
           {diffQ.data ? (
             <ConversationSection
               repo={repo}

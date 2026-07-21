@@ -670,6 +670,14 @@ textarea {
   user-select: none;
 }
 
+/* PR 本文: コメントの吹き出しではなく、タイムラインの上に置く本文ブロック */
+.pr-description {
+  padding-bottom: 16px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+  white-space: pre-wrap;
+}
+
 /* タイムライン（縦線）の外に置くマージボックス・投稿欄。左端はカードに揃える。 */
 .conv-after-timeline {
   display: flex;
