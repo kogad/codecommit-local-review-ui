@@ -9,6 +9,12 @@ GitHub のように**行範囲へコメント**したい（元の要望）。Cod
 - **選択操作**はライブラリ標準のドラッグ選択（`DiffViewWithMultiSelect`）を使う（compose 時のみ。永続ハイライトには使わない）。
 - GitHub の Conversation タブに寄せ、**Conversation タブに全レビュースレッドを集約し、各スレッドに範囲のコードスニペットを引用表示**する（P1 でタブができたので自然に置ける）。
 
+## codex レビュー反映（approve-with-changes）
+- **1a 堅牢化済み**：`parseRangeMarker` は `Number.isSafeInteger` かつ `start<end` を要求（桁あふれ・単一行マーカーを排除）。`stripRangeMarker` はマーカー直後の1空行だけ除去（本文の余分な空行は保持）。
+- **UI 表示の入口は `threadRangeMarker(thread)`**：root を `inReplyTo` 無しで探し、マーカーの `end===location.filePosition`・`side===relativeFileVersion` を検証してから返す（誤検出防止）。`ThreadBlock`/Conversation は raw parse でなくこれを使う。
+- **フェーズ2の確定**：スニペットは**スレッド自身の `beforeCommitId`/`afterCommitId`** を使う（無ければ現 PR 対にフォールバック）。**遅延ロード（"Show code" で展開）＋表示行数上限＋範囲超過/CRLF `\r` の処理**。Conversation カウントは**全スレッド数**に変更し empty-state も更新。範囲ラベルは二重表示しない（path は Conversation 側、範囲バッジは `ThreadBlock` 側）。
+- **検証は Playwright MCP のブラウザ操作（手動 E2E）**：リポに Playwright 依存/設定は無い。純ロジックのみ Vitest。
+
 ## 保存フォーマット（確定）
 
 範囲コメントは終端行にアンカーした単一行コメント＋本文先頭のマーカー：

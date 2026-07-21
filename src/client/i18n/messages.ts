@@ -76,9 +76,16 @@ const en = {
   "comment.reply": "Reply",
 
   "conversation.title": "Conversation (whole PR)",
-  "conversation.empty": "No PR-wide comments yet.",
+  "conversation.empty": "No comments yet.",
   "conversation.placeholder": "Comment on the whole pull request",
   "conversation.orphan": "Other comments (files not in the current diff)",
+  "conversation.located": "Review comments (on code)",
+
+  "snippet.show": "Show code",
+  "snippet.hide": "Hide code",
+  "snippet.unavailable": "Code preview unavailable.",
+  "snippet.outOfRange": "Referenced lines are outside the current file.",
+  "snippet.more": "…and {n} more line(s)",
 
   "error.auth": "Your AWS session may have expired. Refresh your credentials and try again.",
   "error.self_approval": "You cannot approve a pull request that you created.",
@@ -170,9 +177,16 @@ const ja: Dict = {
   "comment.reply": "返信",
 
   "conversation.title": "会話（PR全体）",
-  "conversation.empty": "まだ全体コメントはありません。",
+  "conversation.empty": "まだコメントはありません。",
   "conversation.placeholder": "PR全体へのコメント",
   "conversation.orphan": "その他のコメント（現在の差分にないファイル）",
+  "conversation.located": "コードへのレビューコメント",
+
+  "snippet.show": "コードを表示",
+  "snippet.hide": "コードを隠す",
+  "snippet.unavailable": "コードのプレビューを表示できません。",
+  "snippet.outOfRange": "参照行が現在のファイル範囲外です。",
+  "snippet.more": "…ほか {n} 行",
 
   "error.auth":
     "AWS の認証セッションが失効している可能性があります。認証情報を更新してから再度お試しください。",

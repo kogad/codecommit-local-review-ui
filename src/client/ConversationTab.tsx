@@ -34,7 +34,6 @@ export function ConversationTab({ repo, prId }: { repo: string; prId: string }) 
           repo={repo}
           prId={prId}
           threads={commentsQ.data?.threads ?? []}
-          renderedFilePaths={diffQ.data.files.map((f) => f.path)}
           beforeCommit={diffQ.data.beforeCommit}
           afterCommit={diffQ.data.afterCommit}
         />

@@ -45,15 +45,9 @@ export default function PrDetailPage({
     queryFn: () => fetchDifferences(repo, prId),
   });
 
-  // Conversation タブが実際に表示するスレッド（PR全体 + orphan）と同じ述語で数える。
-  const renderedPaths = new Set(overallQ.data?.files.map((f) => f.path) ?? []);
+  // Conversation タブは全スレッド（PR全体 + コードへのレビュー）を集約表示するので総数。
   const counts: Record<Tab, number | undefined> = {
-    conversation:
-      commentsQ.data && overallQ.data
-        ? commentsQ.data.threads.filter(
-            (th) => !th.location || !renderedPaths.has(th.location.filePath),
-          ).length
-        : undefined,
+    conversation: commentsQ.data?.threads.length,
     commits: commitsQ.data?.commits.length,
     files: overallQ.data?.files.length,
   };
