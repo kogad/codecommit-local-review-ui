@@ -2,6 +2,7 @@
 
 import { useRef, useLayoutEffect } from "react";
 import { Avatar } from "./Avatar";
+import { formatDate } from "./dates";
 import { useT } from "./i18n/useT";
 import { useDraft } from "./useDraft";
 import { draftKey } from "./drafts";
@@ -39,15 +40,6 @@ export function ThreadBlock({
   const range = threadRangeMarker(thread);
   const markerRootId = range ? rootId : undefined;
 
-  const fmtDate = (d?: string) =>
-    d
-      ? new Date(d).toLocaleDateString(locale === "ja" ? "ja-JP" : "en-US", {
-          year: "numeric",
-          month: "short",
-          day: "numeric",
-        })
-      : undefined;
-
   // 入力内容に追従して高さを自動調整する（最短2行は CSS の min-height で担保）。
   useLayoutEffect(() => {
     const el = taRef.current;
@@ -67,7 +59,7 @@ export function ThreadBlock({
       {thread.comments.map((c, i) => {
         const name = shortArn(c.authorArn) ?? "unknown";
         const content = c.commentId === markerRootId ? stripRangeMarker(c.content) : c.content;
-        const date = fmtDate(c.creationDate);
+        const date = formatDate(c.creationDate, locale);
         if (bubble && i === 0) {
           return (
             <div key={c.commentId} className="comment-root">
