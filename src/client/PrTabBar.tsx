@@ -2,7 +2,14 @@
 
 import Link from "next/link";
 import { TABS, type Tab } from "./prTabs";
+import { Octicon, type IconName } from "./icons";
 import { useT } from "./i18n/useT";
+
+const TAB_ICONS: Record<Tab, IconName> = {
+  conversation: "comment-discussion",
+  commits: "git-commit",
+  files: "file-diff",
+};
 
 // GitHub 風のタブバー。?tab= を切り替える <Link>（scroll={false} でタブ切替時の
 // スクロール飛びを防ぐ）。count は未取得時 undefined でバッジ非表示。
@@ -31,8 +38,11 @@ export function PrTabBar({
             className={tab === activeTab ? "pr-tab active" : "pr-tab"}
             aria-current={tab === activeTab ? "page" : undefined}
           >
+            <span className="tab-icon">
+              <Octicon name={TAB_ICONS[tab]} />
+            </span>
             {label[tab]}
-            {count !== undefined ? <span className="pr-tab-count">{count}</span> : null}
+            {count !== undefined ? <span className="gh-counter">{count}</span> : null}
           </Link>
         );
       })}
