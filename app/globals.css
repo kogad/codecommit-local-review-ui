@@ -53,7 +53,7 @@ body {
   font-family:
     -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif,
     "Apple Color Emoji", "Segoe UI Emoji";
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.5;
 }
 
@@ -73,7 +73,7 @@ select {
   border: 1px solid var(--border);
   border-radius: 6px;
   padding: 5px 12px;
-  font-size: 14px;
+  font-size: 15px;
   font-family: inherit;
 }
 textarea {
@@ -96,7 +96,7 @@ textarea {
 .gh-header .brand {
   color: var(--fg);
   font-weight: 600;
-  font-size: 15px;
+  font-size: 16px;
 }
 .gh-header .lang-toggle {
   margin-left: auto;
@@ -111,7 +111,7 @@ textarea {
 .gh-btn {
   display: inline-block;
   padding: 4px 12px;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
   line-height: 20px;
   color: var(--fg);
@@ -150,7 +150,7 @@ textarea {
   justify-content: center;
   min-width: 20px;
   padding: 0 6px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
   line-height: 18px;
   color: var(--fg);
@@ -161,7 +161,7 @@ textarea {
 .gh-badge {
   display: inline-block;
   padding: 0 10px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
   line-height: 22px;
   border-radius: 2em;
@@ -186,7 +186,7 @@ textarea {
   display: inline-block;
   min-width: 1.4em;
   text-align: center;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   border-radius: 4px;
   border: 1px solid var(--border);
@@ -201,7 +201,7 @@ textarea {
 
 .branch-label {
   font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--accent);
   background: var(--branch-bg);
   border-radius: 6px;
@@ -235,11 +235,11 @@ textarea {
 }
 .gh-list-row .title {
   font-weight: 600;
-  font-size: 15px;
+  font-size: 16px;
 }
 .gh-list-row .meta {
   color: var(--fg-muted);
-  font-size: 13px;
+  font-size: 14px;
   margin-top: 2px;
 }
 
@@ -260,7 +260,7 @@ textarea {
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
-  font-size: 14px;
+  font-size: 15px;
 }
 .pr-header {
   display: flex;
@@ -273,7 +273,7 @@ textarea {
   align-items: center;
   gap: 8px;
   padding: 5px 12px;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 500;
   line-height: 20px;
   border-radius: 2em;
@@ -319,7 +319,7 @@ textarea {
   top: 64px;
   width: 296px;
   flex-shrink: 0;
-  font-size: 13px;
+  font-size: 14px;
 }
 .file-tree ul {
   list-style: none;
@@ -388,7 +388,7 @@ textarea {
 }
 .commit-info .meta {
   color: var(--fg-muted);
-  font-size: 13px;
+  font-size: 14px;
   margin-top: 2px;
 }
 .commit-info .commit-body {
@@ -397,7 +397,7 @@ textarea {
   border-top: 1px solid var(--border);
   color: var(--fg-muted);
   font-family: inherit;
-  font-size: 13px;
+  font-size: 14px;
   white-space: pre-wrap;
 }
 
@@ -416,7 +416,7 @@ textarea {
   padding: 8px 12px;
   background: var(--bg-inset);
   border-bottom: 1px solid var(--border);
-  font-size: 13px;
+  font-size: 14px;
 }
 .diff-card-header .path {
   font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
@@ -441,7 +441,7 @@ textarea {
   border: none;
   color: var(--fg-muted);
   cursor: pointer;
-  font-size: 12px;
+  font-size: 13px;
   padding: 0 2px;
 }
 
@@ -451,21 +451,21 @@ textarea {
   border-radius: 6px;
   background: var(--bg-canvas);
   margin: 8px 12px;
-  font-size: 13px;
+  font-size: 14px;
 }
 .thread-meta {
   padding: 6px 10px;
   background: var(--bg-inset);
   border-bottom: 1px solid var(--border);
   color: var(--fg-muted);
-  font-size: 12px;
+  font-size: 13px;
   border-radius: 6px 6px 0 0;
 }
 .thread-range {
   padding: 4px 10px;
   border-bottom: 1px solid var(--border);
   color: var(--fg-muted);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
 }
 /* GitHub のコメント: ヘッダー行（アバター+名前+日付）と本文の2段構成 */
@@ -484,7 +484,7 @@ textarea {
 }
 .comment-date {
   color: var(--fg-muted);
-  font-size: 12px;
+  font-size: 13px;
 }
 .comment-body {
   white-space: pre-wrap;
@@ -500,7 +500,7 @@ textarea {
   border-radius: 6px 6px 0 0;
 }
 .bubble-head .comment-date {
-  font-size: 14px;
+  font-size: 15px;
 }
 .comment-root .comment-body {
   padding: 16px;
@@ -549,7 +549,7 @@ textarea {
 .conv-sidebar {
   width: 320px;
   flex-shrink: 0;
-  font-size: 12px;
+  font-size: 13px;
 }
 @media (max-width: 1011px) {
   .conv-layout {
@@ -572,7 +572,7 @@ textarea {
 }
 .sidebar-title {
   margin: 0;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--fg-muted);
 }
@@ -628,7 +628,7 @@ textarea {
 }
 .timeline-item .thread {
   margin: 0;
-  font-size: 14px;
+  font-size: 15px;
 }
 /* 吹き出しの左向き矢印（GitHub の caret） */
 .timeline-item > .thread,
@@ -745,7 +745,7 @@ textarea {
   text-decoration: none;
   border: 1px solid transparent;
   border-radius: 6px 6px 0 0;
-  font-size: 14px;
+  font-size: 15px;
   line-height: 22px;
 }
 .pr-tab:hover {
@@ -775,7 +775,7 @@ textarea {
   gap: 10px;
   padding: 8px 0;
   color: var(--fg-muted);
-  font-size: 14px;
+  font-size: 15px;
 }
 .commit-cards {
   position: relative;
@@ -824,14 +824,14 @@ textarea {
   white-space: nowrap;
 }
 .commit-card .meta {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--fg-muted);
   margin-top: 2px;
 }
 .commit-card .sha {
   flex-shrink: 0;
   font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--fg-muted);
 }
 
@@ -849,7 +849,7 @@ textarea {
   padding: 10px 16px;
   background: var(--bg-inset);
   border-bottom: 1px solid var(--border);
-  font-size: 12px;
+  font-size: 13px;
 }
 .conv-file {
   font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
@@ -859,7 +859,7 @@ textarea {
 /* 「L3–L5 (new) へのコメント」の行（GitHub の Comment on lines +X to +Y 相当） */
 .conv-lines-row {
   padding: 8px 16px;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--fg-muted);
   border-bottom: 1px solid var(--border);
 }
@@ -880,7 +880,7 @@ textarea {
   top: 7px;
   right: 8px;
   z-index: 1;
-  font-size: 11px;
+  font-size: 12px;
   padding: 1px 8px;
   opacity: 0.75;
   line-height: 18px;
@@ -897,7 +897,7 @@ textarea {
   background: var(--bg-canvas);
   overflow-x: auto;
   font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.5;
 }
 .snippet-line {

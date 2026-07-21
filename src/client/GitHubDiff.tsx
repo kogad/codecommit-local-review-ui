@@ -115,7 +115,7 @@ export function GitHubDiff({
       diffViewTheme={theme}
       diffViewHighlight
       diffViewWrap={false}
-      diffViewFontSize={13}
+      diffViewFontSize={14}
       diffViewAddWidget={commentable}
       enableMultiSelect={commentable}
       renderWidgetLine={({ side, lineNumber, fromLineNumber, onClose }) => (
