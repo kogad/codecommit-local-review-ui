@@ -8,6 +8,7 @@ import { AddCommentForm } from "./AddCommentForm";
 import { ConversationSection } from "./ConversationSection";
 import { MergeBar } from "./MergeBar";
 import { participantNames } from "./participants";
+import { formatDate } from "./dates";
 import { useT } from "./i18n/useT";
 import { apiErrorMessage } from "./i18n/errors";
 import type { CommentThread } from "../shared/types";
@@ -28,23 +29,39 @@ function ParticipantsSection({ threads }: { threads: CommentThread[] }) {
   );
 }
 
-// PR 本文（description）。コメントの吹き出しとは別の「本文ブロック」として
-// タイムラインの上に置き、その下に会話がぶら下がる形にする。
+// PR 本文（description）。GitHub の PR 先頭の吹き出し（アバター + 「author が date に
+// コメント」ヘッダー + 本文）と同じ見た目にしつつ、会話タイムライン（縦線）の外＝上に
+// 置き、その下に会話がぶら下がる形にする。返信欄は持たない。
 function PrDescription({ repo, prId }: { repo: string; prId: string }) {
-  const { t } = useT();
+  const { t, locale } = useT();
   const { data } = useQuery({
     queryKey: ["pull", repo, prId],
     queryFn: () => fetchPull(repo, prId),
   });
   const pr = data?.pullRequest;
   if (!pr) return null;
+  const author = pr.authorArn?.split("/").pop() ?? "unknown";
+  const date = formatDate(pr.creationDate, locale);
   return (
-    <div className="pr-description">
-      {pr.description ? (
-        pr.description
-      ) : (
-        <span className="no-description">{t("conv.noDescription")}</span>
-      )}
+    <div className="timeline-item pr-description">
+      <Avatar name={author} size={40} />
+      <div className="thread">
+        <div className="comment-root">
+          <div className="bubble-head">
+            <strong>{author}</strong>{" "}
+            <span className="comment-date">
+              {date ? t("conv.commented.with", { date }) : t("conv.commented.plain")}
+            </span>
+          </div>
+          <div className="comment-body">
+            {pr.description ? (
+              pr.description
+            ) : (
+              <span className="no-description">{t("conv.noDescription")}</span>
+            )}
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
@@ -87,18 +104,21 @@ export function ConversationTab({ repo, prId }: { repo: string; prId: string }) 
             />
           ) : null}
         </div>
-        {/* マージボックスと投稿欄はタイムライン（縦線）の外に置く。左端はカードに揃える。 */}
-        <div className="conv-after-timeline">
+        {/* マージボックスはコメントの字下げから外し、本文カラム全幅で置く（コメントと区別）。 */}
+        <div className="merge-section">
           <MergeBar repo={repo} prId={prId} />
-          {diffQ.data ? (
+        </div>
+        {/* 投稿欄はタイムライン（縦線）の外だが、左端はコメントカードに揃える。 */}
+        {diffQ.data ? (
+          <div className="conv-after-timeline">
             <AddCommentForm
               repo={repo}
               prId={prId}
               beforeCommit={diffQ.data.beforeCommit}
               afterCommit={diffQ.data.afterCommit}
             />
-          ) : null}
-        </div>
+          </div>
+        ) : null}
       </div>
       <aside className="conv-sidebar">
         <ApprovalBar repo={repo} prId={prId} />

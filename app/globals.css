@@ -670,19 +670,13 @@ textarea {
   user-select: none;
 }
 
-/* PR 本文: コメントの吹き出しではなく、タイムラインの上に置く本文ブロック */
-.pr-description {
-  padding-bottom: 16px;
-  margin-bottom: 16px;
-  border-bottom: 1px solid var(--border);
-  white-space: pre-wrap;
+/* マージボックス: コメントの字下げ（56px）から外し、本文カラム全幅で目立たせる */
+.merge-section {
+  margin-top: 16px;
 }
 
-/* タイムライン（縦線）の外に置くマージボックス・投稿欄。左端はカードに揃える。 */
+/* タイムライン（縦線）の外に置く投稿欄。左端はコメントカードに揃える。 */
 .conv-after-timeline {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
   padding-left: 56px;
   margin-top: 16px;
 }
