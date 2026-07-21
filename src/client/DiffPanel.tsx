@@ -51,21 +51,10 @@ export function DiffPanel({
   const allCollapsed = files.length > 0 && files.every((f) => collapsed[f.path]);
 
   return (
-    <div className="pr-layout">
-      <nav className="file-tree" aria-label={t("pr.changedFiles", { n: files.length })}>
-        <strong>{t("pr.changedFiles", { n: files.length })}</strong>
-        <ul>
-          {files.map((f) => (
-            <li key={f.path}>
-              <span className={`change-badge ${f.changeType}`}>{f.changeType}</span>
-              <a href={`#${fileAnchorId(f.path)}`}>{f.path}</a>
-            </li>
-          ))}
-        </ul>
-      </nav>
-      <div className="diff-column">
-        <div className="diff-toolbar">
-          {toolbarStart}
+    <div>
+      <div className="diff-toolbar">
+        {toolbarStart}
+        <div className="view-switch">
           <button
             type="button"
             className={mode === DiffModeEnum.Unified ? "gh-btn active" : "gh-btn"}
@@ -80,41 +69,58 @@ export function DiffPanel({
           >
             {t("diff.split")}
           </button>
-          <button
-            type="button"
-            className="gh-btn"
-            onClick={() =>
-              setCollapsed((prev) => ({
-                ...prev,
-                ...Object.fromEntries(files.map((f) => [f.path, !allCollapsed])),
-              }))
-            }
-          >
-            {allCollapsed ? t("diff.expandAll") : t("diff.collapseAll")}
-          </button>
         </div>
-        {info}
-        {files.length === 0 ? (
-          <p className="diff-card-note">{t("pr.noChangedFiles")}</p>
-        ) : (
-          files.map((f) => (
-            <DiffFileCard
-              key={`${keyPrefix}:${f.path}`}
-              repo={repo}
-              prId={prId}
-              file={f}
-              beforeCommit={beforeCommit}
-              afterCommit={afterCommit}
-              threads={threads}
-              mode={mode}
-              theme={theme}
-              collapsed={!!collapsed[f.path]}
-              onToggle={() => setCollapsed((prev) => ({ ...prev, [f.path]: !prev[f.path] }))}
-              commentable={commentable}
-            />
-          ))
-        )}
-        {children}
+        <button
+          type="button"
+          className="gh-btn"
+          onClick={() =>
+            setCollapsed((prev) => ({
+              ...prev,
+              ...Object.fromEntries(files.map((f) => [f.path, !allCollapsed])),
+            }))
+          }
+        >
+          {allCollapsed ? t("diff.expandAll") : t("diff.collapseAll")}
+        </button>
+      </div>
+      <div className="pr-layout">
+        <nav className="file-tree" aria-label={t("pr.changedFiles", { n: files.length })}>
+          <strong>{t("pr.changedFiles", { n: files.length })}</strong>
+          <ul>
+            {files.map((f) => (
+              <li key={f.path}>
+                <a href={`#${fileAnchorId(f.path)}`}>
+                  <span className={`change-badge ${f.changeType}`}>{f.changeType}</span>
+                  {f.path}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <div className="diff-column">
+          {info}
+          {files.length === 0 ? (
+            <p className="diff-card-note">{t("pr.noChangedFiles")}</p>
+          ) : (
+            files.map((f) => (
+              <DiffFileCard
+                key={`${keyPrefix}:${f.path}`}
+                repo={repo}
+                prId={prId}
+                file={f}
+                beforeCommit={beforeCommit}
+                afterCommit={afterCommit}
+                threads={threads}
+                mode={mode}
+                theme={theme}
+                collapsed={!!collapsed[f.path]}
+                onToggle={() => setCollapsed((prev) => ({ ...prev, [f.path]: !prev[f.path] }))}
+                commentable={commentable}
+              />
+            ))
+          )}
+          {children}
+        </div>
       </div>
     </div>
   );

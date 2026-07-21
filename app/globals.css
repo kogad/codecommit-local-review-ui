@@ -309,8 +309,8 @@ textarea {
 .file-tree {
   position: sticky;
   top: 64px;
-  min-width: 220px;
-  max-width: 280px;
+  width: 296px;
+  flex-shrink: 0;
   font-size: 13px;
 }
 .file-tree ul {
@@ -318,15 +318,18 @@ textarea {
   margin: 8px 0 0;
   padding: 0;
 }
-.file-tree li {
-  margin: 2px 0;
-  display: flex;
-  gap: 6px;
-  align-items: center;
-}
 .file-tree a {
-  font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 6px 8px;
+  border-radius: 6px;
+  color: var(--fg);
   word-break: break-all;
+}
+.file-tree a:hover {
+  background: var(--bg-inset);
+  text-decoration: none;
 }
 .diff-column {
   flex: 1;
@@ -340,17 +343,24 @@ textarea {
   flex-wrap: wrap;
   margin-bottom: 12px;
 }
+/* GitHub の SegmentedControl 風の Unified/Split 切替 */
 .view-switch {
   display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  background: var(--neutral-muted);
+  border-radius: 6px;
 }
-.view-switch .gh-btn:first-child {
-  border-top-right-radius: 0;
-  border-bottom-right-radius: 0;
+.view-switch .gh-btn {
+  border: none;
+  background: transparent;
+  padding: 2px 10px;
 }
-.view-switch .gh-btn:last-child {
-  border-top-left-radius: 0;
-  border-bottom-left-radius: 0;
-  margin-left: -1px;
+.view-switch .gh-btn.active {
+  background: var(--bg-canvas);
+  color: var(--fg);
+  font-weight: 500;
+  box-shadow: 0 1px 1px rgba(31, 35, 40, 0.1);
 }
 .commit-nav {
   display: inline-flex;
