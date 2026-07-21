@@ -11,7 +11,7 @@ import {
   fetchDiffBetween,
 } from "@/src/client/api";
 import { PrHeader } from "@/src/client/PrHeader";
-import { DiffFileCard, fileAnchorId } from "@/src/client/DiffFileCard";
+import { DiffPanel } from "@/src/client/DiffPanel";
 import { ConversationSection } from "@/src/client/ConversationSection";
 import { MergeBar } from "@/src/client/MergeBar";
 import { useSystemTheme } from "@/src/client/useSystemTheme";
@@ -73,7 +73,6 @@ export default function PrDetailPage({
 
   const commentable = selectedCommit === null;
   const threads = commentable ? (commentsQ.data?.threads ?? []) : [];
-  const allCollapsed = data.files.length > 0 && data.files.every((f) => collapsed[f.path]);
 
   // コミット単位表示中の前後移動。コミット同士だけを行き来し、全体差分には入らない
   // （commits は新しい順。index 0 = 最新）。
@@ -100,20 +99,22 @@ export default function PrDetailPage({
           {t("pr.commentsError", { msg: apiErrorMessage(commentsQ.error, t) })}
         </div>
       ) : null}
-      <div className="pr-layout">
-        <nav className="file-tree">
-          <strong>{t("pr.changedFiles", { n: data.files.length })}</strong>
-          <ul>
-            {data.files.map((f) => (
-              <li key={f.path}>
-                <span className={`change-badge ${f.changeType}`}>{f.changeType}</span>
-                <a href={`#${fileAnchorId(f.path)}`}>{f.path}</a>
-              </li>
-            ))}
-          </ul>
-        </nav>
-        <div className="diff-column">
-          <div className="diff-toolbar">
+      <DiffPanel
+        repo={repo}
+        prId={prId}
+        files={data.files}
+        beforeCommit={data.beforeCommit}
+        afterCommit={data.afterCommit}
+        threads={threads}
+        commentable={commentable}
+        theme={theme}
+        mode={mode}
+        setMode={setMode}
+        collapsed={collapsed}
+        setCollapsed={setCollapsed}
+        keyPrefix={selectedCommit ?? "all"}
+        toolbarStart={
+          <>
             <span className="view-switch">
               <button
                 type="button"
@@ -168,32 +169,11 @@ export default function PrDetailPage({
                 </span>
               </span>
             )}
-            <button
-              type="button"
-              className={mode === DiffModeEnum.Unified ? "gh-btn active" : "gh-btn"}
-              onClick={() => setMode(DiffModeEnum.Unified)}
-            >
-              {t("diff.unified")}
-            </button>
-            <button
-              type="button"
-              className={mode === DiffModeEnum.Split ? "gh-btn active" : "gh-btn"}
-              onClick={() => setMode(DiffModeEnum.Split)}
-            >
-              {t("diff.split")}
-            </button>
-            <button
-              type="button"
-              className="gh-btn"
-              onClick={() =>
-                setCollapsed(Object.fromEntries(data.files.map((f) => [f.path, !allCollapsed])))
-              }
-            >
-              {allCollapsed ? t("diff.expandAll") : t("diff.collapseAll")}
-            </button>
             {!commentable ? <span className="pr-meta">{t("diff.commitReadonly")}</span> : null}
-          </div>
-          {commit ? (
+          </>
+        }
+        info={
+          commit ? (
             <div className="commit-info">
               <div className="commit-msg">{firstLine(commit.message)}</div>
               <div className="meta">
@@ -210,40 +190,21 @@ export default function PrDetailPage({
                 </pre>
               ) : null}
             </div>
-          ) : null}
-          {data.files.length === 0 ? (
-            <p className="diff-card-note">{t("pr.noChangedFiles")}</p>
-          ) : (
-            data.files.map((f) => (
-              <DiffFileCard
-                key={`${selectedCommit ?? "all"}:${f.path}`}
-                repo={repo}
-                prId={prId}
-                file={f}
-                beforeCommit={data.beforeCommit}
-                afterCommit={data.afterCommit}
-                threads={threads}
-                mode={mode}
-                theme={theme}
-                collapsed={!!collapsed[f.path]}
-                onToggle={() => setCollapsed((s) => ({ ...s, [f.path]: !s[f.path] }))}
-                commentable={commentable}
-              />
-            ))
-          )}
-          {allDiffQ.data ? (
-            <ConversationSection
-              repo={repo}
-              prId={prId}
-              threads={commentsQ.data?.threads ?? []}
-              renderedFilePaths={allDiffQ.data.files.map((f) => f.path)}
-              beforeCommit={allDiffQ.data.beforeCommit}
-              afterCommit={allDiffQ.data.afterCommit}
-            />
-          ) : null}
-          <MergeBar repo={repo} prId={prId} />
-        </div>
-      </div>
+          ) : null
+        }
+      >
+        {allDiffQ.data ? (
+          <ConversationSection
+            repo={repo}
+            prId={prId}
+            threads={commentsQ.data?.threads ?? []}
+            renderedFilePaths={allDiffQ.data.files.map((f) => f.path)}
+            beforeCommit={allDiffQ.data.beforeCommit}
+            afterCommit={allDiffQ.data.afterCommit}
+          />
+        ) : null}
+        <MergeBar repo={repo} prId={prId} />
+      </DiffPanel>
     </main>
   );
 }
