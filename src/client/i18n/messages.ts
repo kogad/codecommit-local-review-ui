@@ -78,7 +78,6 @@ const en = {
   "conversation.title": "Conversation (whole PR)",
   "conversation.empty": "No comments yet.",
   "conversation.placeholder": "Comment on the whole pull request",
-  "conversation.orphan": "Other comments (files not in the current diff)",
   "conversation.located": "Review comments (on code)",
 
   "snippet.show": "Show code",
@@ -179,7 +178,6 @@ const ja: Dict = {
   "conversation.title": "会話（PR全体）",
   "conversation.empty": "まだコメントはありません。",
   "conversation.placeholder": "PR全体へのコメント",
-  "conversation.orphan": "その他のコメント（現在の差分にないファイル）",
   "conversation.located": "コードへのレビューコメント",
 
   "snippet.show": "コードを表示",

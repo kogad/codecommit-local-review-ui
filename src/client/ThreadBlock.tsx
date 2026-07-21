@@ -4,7 +4,7 @@ import { useRef, useLayoutEffect } from "react";
 import { useT } from "./i18n/useT";
 import { useDraft } from "./useDraft";
 import { draftKey } from "./drafts";
-import { threadRangeMarker, stripRangeMarker } from "../shared/comment-range";
+import { threadRangeMarker, stripRangeMarker, rootCommentId } from "../shared/comment-range";
 import type { CommentThread } from "../shared/types";
 
 function shortArn(arn?: string): string | undefined {
@@ -22,16 +22,14 @@ export function ThreadBlock({
   onReply: (content: string) => Promise<unknown>;
   disabled?: boolean;
 }) {
-  const rootId = thread.comments[0]?.commentId;
+  const rootId = rootCommentId(thread.comments);
   const { text, setText, clear } = useDraft(rootId ? draftKey.reply(rootId) : null);
   const taRef = useRef<HTMLTextAreaElement>(null);
   const { t } = useT();
 
   // 範囲コメントなら本文先頭のマーカーをバッジ化し、root の表示からは生マーカーを除く。
   const range = threadRangeMarker(thread);
-  const markerRootId = range
-    ? (thread.comments.find((c) => !c.inReplyTo) ?? thread.comments[0])?.commentId
-    : undefined;
+  const markerRootId = range ? rootId : undefined;
 
   // 入力内容に追従して高さを自動調整する（最短2行は CSS の min-height で担保）。
   useLayoutEffect(() => {

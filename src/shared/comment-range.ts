@@ -52,11 +52,20 @@ export function threadRangeMarker(thread: {
 }): RangeMarker | null {
   const loc = thread.location;
   if (!loc) return null;
-  const root = thread.comments.find((c) => !c.inReplyTo) ?? thread.comments[0];
+  // root（inReplyTo 無し）のみをマーカー担体とする。返信の誤検出を避けるためフォールバックしない。
+  const root = thread.comments.find((c) => !c.inReplyTo);
   if (!root) return null;
   const m = parseRangeMarker(root.content);
   if (!m) return null;
   const expectedSide: RangeSide = loc.relativeFileVersion === "AFTER" ? "new" : "old";
   if (m.end !== loc.filePosition || m.side !== expectedSide) return null;
   return m;
+}
+
+// スレッドの root コメント（inReplyTo 無し）の id。返信のアンカー・下書きキー・React key を
+// 全ビューで一貫させるための単一ルックアップ（配列順に依存しない）。
+export function rootCommentId(
+  comments: { commentId?: string; inReplyTo?: string }[],
+): string | undefined {
+  return comments.find((c) => !c.inReplyTo)?.commentId;
 }

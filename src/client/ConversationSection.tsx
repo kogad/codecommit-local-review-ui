@@ -8,7 +8,7 @@ import { useT } from "./i18n/useT";
 import { useDraft } from "./useDraft";
 import { draftKey } from "./drafts";
 import { apiErrorMessage } from "./i18n/errors";
-import { threadRangeMarker } from "../shared/comment-range";
+import { threadRangeMarker, rootCommentId } from "../shared/comment-range";
 import type { CommentThread } from "../shared/types";
 
 // GitHub の Conversation タブ相当。PR 全体コメントに加え、コードへのレビュースレッドを
@@ -52,7 +52,7 @@ export function ConversationSection({
   const locatedThreads = threads.filter((th) => th.location);
 
   const onReplyTo = (th: CommentThread) => (content: string) => {
-    const rootId = th.comments.find((c) => !c.inReplyTo)?.commentId ?? th.comments[0]?.commentId;
+    const rootId = rootCommentId(th.comments);
     return rootId ? reply.mutateAsync({ inReplyTo: rootId, content }) : Promise.resolve();
   };
 

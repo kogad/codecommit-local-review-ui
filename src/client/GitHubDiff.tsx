@@ -13,7 +13,7 @@ import "@git-diff-view/react/styles/diff-view.css";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { postComment, postReply } from "./api";
 import { sideToRelativeFileVersion } from "../shared/comment-position";
-import { prependRangeMarker, type RangeSide } from "../shared/comment-range";
+import { prependRangeMarker, rootCommentId, type RangeSide } from "../shared/comment-range";
 import { ThreadBlock } from "./ThreadBlock";
 import { useT } from "./i18n/useT";
 import { apiErrorMessage } from "./i18n/errors";
@@ -144,7 +144,7 @@ export function GitHubDiff({
               thread={t}
               disabled={reply.isPending}
               onReply={(content) => {
-                const rootId = t.comments[0]?.commentId;
+                const rootId = rootCommentId(t.comments);
                 return rootId
                   ? reply.mutateAsync({ inReplyTo: rootId, content })
                   : Promise.resolve();

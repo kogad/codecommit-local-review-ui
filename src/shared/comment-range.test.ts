@@ -5,6 +5,7 @@ import {
   parseRangeMarker,
   stripRangeMarker,
   threadRangeMarker,
+  rootCommentId,
 } from "./comment-range";
 
 describe("formatRangeMarker", () => {
@@ -137,5 +138,23 @@ describe("threadRangeMarker", () => {
 
   it("location が無ければ null", () => {
     expect(threadRangeMarker({ comments: [{ content: "> 📌 **L10–L15** (new)" }] })).toBeNull();
+  });
+
+  it("root（inReplyTo 無し）が無ければ null（返信を担体にしない）", () => {
+    expect(
+      threadRangeMarker({
+        location: loc(15, "AFTER"),
+        comments: [{ content: "> 📌 **L10–L15** (new)", inReplyTo: "x" }],
+      }),
+    ).toBeNull();
+  });
+});
+
+describe("rootCommentId", () => {
+  it("inReplyTo 無しの id を返す（配列順に依存しない）", () => {
+    expect(rootCommentId([{ commentId: "r", inReplyTo: "x" }, { commentId: "root" }])).toBe("root");
+  });
+  it("root が無ければ undefined", () => {
+    expect(rootCommentId([{ commentId: "r", inReplyTo: "x" }])).toBeUndefined();
   });
 });

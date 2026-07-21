@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { fetchFile } from "./api";
 import { useT } from "./i18n/useT";
@@ -32,6 +32,8 @@ export function RangeSnippet({
 }) {
   const { t } = useT();
   const [open, setOpen] = useState(false);
+  const regionId = useId();
+  const rangeLabel = start === end ? `L${start}` : `L${start}–L${end}`;
   const commit = side === "new" ? afterCommit : beforeCommit;
   const q = useQuery({
     queryKey: ["file", repo, prId, path, commit],
@@ -39,63 +41,57 @@ export function RangeSnippet({
     enabled: open,
   });
 
-  if (!open) {
-    return (
-      <button type="button" className="gh-btn snippet-toggle" onClick={() => setOpen(true)}>
-        {t("snippet.show")}
-      </button>
-    );
-  }
-
-  const hideBtn = (
-    <button type="button" className="gh-btn snippet-toggle" onClick={() => setOpen(false)}>
-      {t("snippet.hide")}
+  const toggle = (
+    <button
+      type="button"
+      className="gh-btn snippet-toggle"
+      aria-expanded={open}
+      aria-controls={open ? regionId : undefined}
+      aria-label={`${open ? t("snippet.hide") : t("snippet.show")}: ${path} ${rangeLabel}`}
+      onClick={() => setOpen((o) => !o)}
+    >
+      {open ? t("snippet.hide") : t("snippet.show")}
     </button>
   );
 
-  if (q.isPending) {
-    return (
-      <div className="range-snippet">
-        {hideBtn}
-        <p className="diff-card-note">{t("diff.fileLoading")}</p>
-      </div>
-    );
-  }
-  if (q.error || q.data?.kind !== "text") {
-    return (
-      <div className="range-snippet">
-        {hideBtn}
-        <p className="diff-card-note">{t("snippet.unavailable")}</p>
-      </div>
-    );
-  }
+  if (!open) return toggle;
 
-  const lines = q.data.content.split("\n");
-  if (start > lines.length) {
-    return (
-      <div className="range-snippet">
-        {hideBtn}
-        <p className="diff-card-note">{t("snippet.outOfRange")}</p>
-      </div>
-    );
+  let body;
+  if (q.isPending) {
+    body = <p className="diff-card-note">{t("diff.fileLoading")}</p>;
+  } else if (q.error || q.data?.kind !== "text") {
+    body = <p className="diff-card-note">{t("snippet.unavailable")}</p>;
+  } else {
+    // 末尾の改行が生む「幻の空行」を落としてから範囲を判定する。
+    const raw = q.data.content.split("\n");
+    const lines = raw.length > 0 && raw[raw.length - 1] === "" ? raw.slice(0, -1) : raw;
+    if (start < 1 || start > lines.length) {
+      body = <p className="diff-card-note">{t("snippet.outOfRange")}</p>;
+    } else {
+      const from = start - 1;
+      const to = Math.min(end, lines.length);
+      const shown = lines.slice(from, Math.min(to, from + MAX_SNIPPET_LINES));
+      const hidden = to - from - shown.length;
+      body = (
+        <pre className="snippet-code">
+          {shown.map((ln, i) => (
+            <div key={from + i} className="snippet-line">
+              <span className="snippet-ln">{from + i + 1}</span>
+              <span className="snippet-src">{ln.replace(/\r$/, "")}</span>
+            </div>
+          ))}
+          {hidden > 0 ? (
+            <div className="snippet-more">{t("snippet.more", { n: hidden })}</div>
+          ) : null}
+        </pre>
+      );
+    }
   }
-  const from = start - 1;
-  const to = Math.min(end, lines.length);
-  const shown = lines.slice(from, Math.min(to, from + MAX_SNIPPET_LINES));
-  const hidden = to - from - shown.length;
 
   return (
-    <div className="range-snippet">
-      {hideBtn}
-      <pre className="snippet-code">
-        {shown.map((ln, i) => (
-          <div key={from + i} className="snippet-line">
-            <span className="snippet-ln">{from + i + 1}</span>
-            <span className="snippet-src">{ln.replace(/\r$/, "")}</span>
-          </div>
-        ))}
-        {hidden > 0 ? <div className="snippet-more">{t("snippet.more", { n: hidden })}</div> : null}
-      </pre>
+    <div className="range-snippet" id={regionId}>
+      {toggle}
+      {body}
     </div>
   );
 }
