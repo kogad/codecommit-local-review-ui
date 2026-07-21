@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import type { Dispatch, ReactNode, SetStateAction } from "react";
 import { DiffModeEnum } from "@git-diff-view/react";
 import { DiffFileCard } from "./DiffFileCard";
 import { fileAnchorId } from "./fileAnchor";
@@ -41,7 +41,7 @@ export function DiffPanel({
   mode: DiffModeEnum;
   setMode: (mode: DiffModeEnum) => void;
   collapsed: Record<string, boolean>;
-  setCollapsed: (next: Record<string, boolean>) => void;
+  setCollapsed: Dispatch<SetStateAction<Record<string, boolean>>>;
   keyPrefix: string;
   toolbarStart?: ReactNode;
   info?: ReactNode;
@@ -52,7 +52,7 @@ export function DiffPanel({
 
   return (
     <div className="pr-layout">
-      <nav className="file-tree">
+      <nav className="file-tree" aria-label={t("pr.changedFiles", { n: files.length })}>
         <strong>{t("pr.changedFiles", { n: files.length })}</strong>
         <ul>
           {files.map((f) => (
@@ -84,7 +84,10 @@ export function DiffPanel({
             type="button"
             className="gh-btn"
             onClick={() =>
-              setCollapsed(Object.fromEntries(files.map((f) => [f.path, !allCollapsed])))
+              setCollapsed((prev) => ({
+                ...prev,
+                ...Object.fromEntries(files.map((f) => [f.path, !allCollapsed])),
+              }))
             }
           >
             {allCollapsed ? t("diff.expandAll") : t("diff.collapseAll")}
@@ -106,7 +109,7 @@ export function DiffPanel({
               mode={mode}
               theme={theme}
               collapsed={!!collapsed[f.path]}
-              onToggle={() => setCollapsed({ ...collapsed, [f.path]: !collapsed[f.path] })}
+              onToggle={() => setCollapsed((prev) => ({ ...prev, [f.path]: !prev[f.path] }))}
               commentable={commentable}
             />
           ))

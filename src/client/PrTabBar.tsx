@@ -20,7 +20,7 @@ export function PrTabBar({
     files: t("tab.files"),
   };
   return (
-    <nav className="pr-tabs">
+    <nav className="pr-tabs" aria-label={t("tab.nav")}>
       {TABS.map((tab) => {
         const count = counts[tab];
         return (

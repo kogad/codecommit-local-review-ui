@@ -1,5 +1,6 @@
 "use client";
 
+import type { Dispatch, SetStateAction } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import type { DiffModeEnum } from "@git-diff-view/react";
@@ -33,7 +34,7 @@ export function CommitsTab({
   mode: DiffModeEnum;
   setMode: (mode: DiffModeEnum) => void;
   collapsed: Record<string, boolean>;
-  setCollapsed: (next: Record<string, boolean>) => void;
+  setCollapsed: Dispatch<SetStateAction<Record<string, boolean>>>;
 }) {
   const { t, locale } = useT();
   const commitsQ = useQuery({
@@ -85,6 +86,13 @@ export function CommitsTab({
 
   // --- 詳細ビュー（?commit= 指定あり）---
   if (commitsQ.isPending) return <p className="diff-card-note">{t("pr.filesLoading")}</p>;
+  if (commitsQ.error) {
+    return (
+      <div className="banner-error">
+        {t("common.errorWith", { msg: apiErrorMessage(commitsQ.error, t) })}
+      </div>
+    );
+  }
   if (commit === null) {
     return (
       <div>

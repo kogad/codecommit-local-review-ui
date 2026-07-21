@@ -43,6 +43,7 @@ const en = {
   "diff.binaryNote": "Binary file — diff not shown (changed).",
   "diff.tooLargeNote": "File too large (>6 MiB) — diff not shown (changed).",
 
+  "tab.nav": "Pull request sections",
   "tab.conversation": "Conversation",
   "tab.commits": "Commits",
   "tab.files": "Files changed",
@@ -135,6 +136,7 @@ const ja: Dict = {
   "diff.binaryNote": "バイナリファイルのため差分は表示しません（変更あり）。",
   "diff.tooLargeNote": "大きすぎるファイル（6MiB超）のため差分は表示しません（変更あり）。",
 
+  "tab.nav": "プルリクエストのセクション",
   "tab.conversation": "会話",
   "tab.commits": "コミット",
   "tab.files": "変更ファイル",

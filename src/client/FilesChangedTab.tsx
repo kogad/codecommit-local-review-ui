@@ -1,5 +1,6 @@
 "use client";
 
+import type { Dispatch, SetStateAction } from "react";
 import { useQuery } from "@tanstack/react-query";
 import type { DiffModeEnum } from "@git-diff-view/react";
 import { fetchDifferences, fetchComments } from "./api";
@@ -25,7 +26,7 @@ export function FilesChangedTab({
   mode: DiffModeEnum;
   setMode: (mode: DiffModeEnum) => void;
   collapsed: Record<string, boolean>;
-  setCollapsed: (next: Record<string, boolean>) => void;
+  setCollapsed: Dispatch<SetStateAction<Record<string, boolean>>>;
 }) {
   const { t } = useT();
   const diffQ = useQuery({
