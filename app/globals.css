@@ -11,6 +11,7 @@
   --merged-bg: #8250df;
   --branch-bg: #ddf4ff;
   --marker-bg: rgba(255, 213, 0, 0.18);
+  --search-highlight-bg: #fff8c5;
   --neutral-muted: rgba(175, 184, 193, 0.2);
   --btn-primary-bg: #1f883d;
   --btn-primary-hover: #1a7f37;
@@ -38,6 +39,7 @@
     --diff-add-bg: rgba(46, 160, 67, 0.15);
     --diff-add-ln-bg: rgba(46, 160, 67, 0.3);
     --diff-del-bg: rgba(248, 81, 73, 0.1);
+    --search-highlight-bg: rgba(187, 128, 9, 0.4);
     --diff-del-ln-bg: rgba(248, 81, 73, 0.3);
   }
 }
@@ -218,10 +220,21 @@ textarea {
 }
 
 /* ---- 一覧 ---- */
+.repo-search {
+  display: block;
+  width: 100%;
+  margin-bottom: 16px;
+}
 .gh-list {
   border: 1px solid var(--border);
   border-radius: 6px;
   overflow: hidden;
+}
+.fuzzy-highlight {
+  background: var(--search-highlight-bg);
+  color: inherit;
+  font-weight: 700;
+  border-radius: 2px;
 }
 .gh-list-row {
   padding: 10px 16px;

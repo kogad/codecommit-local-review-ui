@@ -10,6 +10,8 @@ const en = {
 
   "repos.title": "Repositories",
   "repos.empty": "No repositories.",
+  "repos.searchPlaceholder": "Search repositories",
+  "repos.noMatches": "No repositories match your search.",
 
   "pulls.back": "← Repositories",
   "pulls.title": "Pull requests in {repo}",
@@ -120,6 +122,8 @@ const ja: Dict = {
 
   "repos.title": "リポジトリ",
   "repos.empty": "リポジトリはありません。",
+  "repos.searchPlaceholder": "リポジトリを検索",
+  "repos.noMatches": "条件に一致するリポジトリがありません。",
 
   "pulls.back": "← リポジトリ一覧",
   "pulls.title": "{repo} の Pull Requests",
