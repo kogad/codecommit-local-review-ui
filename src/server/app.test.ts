@@ -3,7 +3,6 @@ import { mockClient } from "aws-sdk-client-mock";
 import {
   CodeCommitClient,
   ListRepositoriesCommand,
-  GetRepositoryCommand,
   ListPullRequestsCommand,
   GetPullRequestCommand,
   GetDifferencesCommand,
@@ -28,7 +27,6 @@ beforeEach(() => ccMock.reset());
 describe("GET /api/repos", () => {
   it("リポジトリ一覧を JSON で返す", async () => {
     ccMock.on(ListRepositoriesCommand).resolves({ repositories: [{ repositoryName: "repo-a" }] });
-    ccMock.on(GetRepositoryCommand).resolves({ repositoryMetadata: { defaultBranch: "main" } });
 
     const res = await app.request("/api/repos");
 
