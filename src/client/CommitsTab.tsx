@@ -3,9 +3,9 @@
 import type { Dispatch, SetStateAction } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
-import type { DiffModeEnum } from "@git-diff-view/react";
 import { fetchPrCommits, fetchDiffBetween } from "./api";
 import { DiffPanel } from "./DiffPanel";
+import type { DiffMode } from "./GitHubDiff";
 import { groupCommitsByDate } from "./commitGroups";
 import { formatDate } from "./dates";
 import { Octicon } from "./icons";
@@ -34,8 +34,8 @@ export function CommitsTab({
   prId: string;
   selectedCommit: string | null;
   theme: UiTheme;
-  mode: DiffModeEnum;
-  setMode: (mode: DiffModeEnum) => void;
+  mode: DiffMode;
+  setMode: (mode: DiffMode) => void;
   collapsed: Record<string, boolean>;
   setCollapsed: Dispatch<SetStateAction<Record<string, boolean>>>;
 }) {

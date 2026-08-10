@@ -9,7 +9,7 @@ The CodeCommit console's built-in PR review experience is hard to use for real r
 ## Features
 
 - **Repository & PR lists** — browse repositories and pull requests, filter PRs by status (Open / Closed / All) with Open / Merged / Closed badges.
-- **GitHub-style diff** — powered by [`@git-diff-view`](https://github.com/MrWangJustToDo/git-diff-view): Unified / Split toggle, syntax highlighting, stacked files with a file tree, lazy-loaded file contents, and a theme that follows your system light/dark setting.
+- **Code review diff** — powered by [`@pierre/diffs`](https://github.com/pierrecomputer/pierre): Unified / Split toggle, Shiki syntax highlighting, line/range comments, expandable hunks, stacked files with a file tree, lazy-loaded file contents, and a theme that follows your system light/dark setting.
 - **Overall & per-commit diffs** — review the whole PR, or step through individual commits with a selector and prev/next navigation.
 - **Inline comments & threads** — click a line to comment, view existing threads, and reply (multi-line, auto-growing input; Enter inserts a newline, the button submits).
 - **PR-wide conversation** — leave comments on the pull request as a whole.
@@ -23,7 +23,7 @@ All comments, approvals, and merges are written back to CodeCommit through its A
 
 - [Next.js](https://nextjs.org) (App Router) with [Hono](https://hono.dev) route handlers under `app/api/[[...route]]`
 - [`@aws-sdk/client-codecommit`](https://www.npmjs.com/package/@aws-sdk/client-codecommit) (server-side only)
-- [`@git-diff-view/react`](https://www.npmjs.com/package/@git-diff-view/react) + [`@git-diff-view/file`](https://www.npmjs.com/package/@git-diff-view/file) for diffs
+- [`@pierre/diffs`](https://www.npmjs.com/package/@pierre/diffs) for diffs
 - [`@tanstack/react-query`](https://tanstack.com/query) for server state
 - TypeScript, [Vitest](https://vitest.dev) (+ [`aws-sdk-client-mock`](https://www.npmjs.com/package/aws-sdk-client-mock)), [oxlint](https://oxc.rs) / oxfmt, pnpm
 

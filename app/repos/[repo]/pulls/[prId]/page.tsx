@@ -4,7 +4,6 @@ import { use, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
-import { DiffModeEnum } from "@git-diff-view/react";
 import { fetchDifferences, fetchComments, fetchPrCommits } from "@/src/client/api";
 import { PrHeader } from "@/src/client/PrHeader";
 import { PrTabBar } from "@/src/client/PrTabBar";
@@ -15,6 +14,7 @@ import { parseTab, type Tab } from "@/src/client/prTabs";
 import { useSystemTheme } from "@/src/client/useSystemTheme";
 import { useT } from "@/src/client/i18n/useT";
 import { apiErrorMessage } from "@/src/client/i18n/errors";
+import type { DiffMode } from "@/src/client/GitHubDiff";
 
 export default function PrDetailPage({
   params,
@@ -28,7 +28,7 @@ export default function PrDetailPage({
   const tab = parseTab(searchParams.get("tab"));
   const selectedCommit = searchParams.get("commit");
   // mode / collapsed は page-level に保持し、タブ切替（Page が unmount しない限り）で維持する。
-  const [mode, setMode] = useState<DiffModeEnum>(DiffModeEnum.Unified);
+  const [mode, setMode] = useState<DiffMode>("unified");
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
 
   // タブバーのカウント用（各タブと同じクエリキーを共有し重複フェッチしない）。

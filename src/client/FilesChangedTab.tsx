@@ -2,9 +2,9 @@
 
 import type { Dispatch, SetStateAction } from "react";
 import { useQuery } from "@tanstack/react-query";
-import type { DiffModeEnum } from "@git-diff-view/react";
 import { fetchDifferences, fetchComments } from "./api";
 import { DiffPanel } from "./DiffPanel";
+import type { DiffMode } from "./GitHubDiff";
 import { useT } from "./i18n/useT";
 import { apiErrorMessage } from "./i18n/errors";
 import type { UiTheme } from "./useSystemTheme";
@@ -23,8 +23,8 @@ export function FilesChangedTab({
   repo: string;
   prId: string;
   theme: UiTheme;
-  mode: DiffModeEnum;
-  setMode: (mode: DiffModeEnum) => void;
+  mode: DiffMode;
+  setMode: (mode: DiffMode) => void;
   collapsed: Record<string, boolean>;
   setCollapsed: Dispatch<SetStateAction<Record<string, boolean>>>;
 }) {

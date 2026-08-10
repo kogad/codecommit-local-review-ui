@@ -1,9 +1,8 @@
 "use client";
 
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import type { DiffModeEnum } from "@git-diff-view/react";
 import { fetchFile, postReply } from "./api";
-import { GitHubDiff, useGitHubDiffFile } from "./GitHubDiff";
+import { GitHubDiff, usePierreDiffFile, type DiffMode } from "./GitHubDiff";
 import { ThreadBlock } from "./ThreadBlock";
 import { fileAnchorId } from "./fileAnchor";
 import { useT } from "./i18n/useT";
@@ -18,10 +17,10 @@ function commentLabel(thread: CommentThread): string {
   return loc ? `${loc.relativeFileVersion} ${loc.filePosition}` : "";
 }
 
-function textOf(content: FileContent | undefined, needed: boolean): string | null {
-  if (!needed) return ""; // A/D で存在しない側は空ファイル扱い
-  if (!content) return null; // 未ロード
-  return content.kind === "text" ? content.content : null;
+function textOf(content: FileContent | undefined, needed: boolean): string | null | undefined {
+  if (!needed) return null;
+  if (!content || content.kind !== "text") return undefined;
+  return content.content;
 }
 
 export function DiffFileCard({
@@ -43,7 +42,7 @@ export function DiffFileCard({
   beforeCommit: string;
   afterCommit: string;
   threads: CommentThread[];
-  mode: DiffModeEnum;
+  mode: DiffMode;
   theme: UiTheme;
   collapsed: boolean;
   onToggle: () => void;
@@ -75,7 +74,9 @@ export function DiffFileCard({
   const fileThreads = threads.filter((th) => th.location?.filePath === file.path);
   const beforeText = textOf(beforeQ.data, needBefore);
   const afterText = textOf(afterQ.data, needAfter);
-  const diffFile = useGitHubDiffFile(file.path, beforeText, afterText, theme);
+  const diffFile = usePierreDiffFile(file.path, beforeText, afterText, beforeCommit, afterCommit);
+  const additions = diffFile?.hunks.reduce((n, hunk) => n + hunk.additionLines, 0) ?? 0;
+  const deletions = diffFile?.hunks.reduce((n, hunk) => n + hunk.deletionLines, 0) ?? 0;
 
   const loading =
     !collapsed && ((needBefore && beforeQ.isPending) || (needAfter && afterQ.isPending));
@@ -95,8 +96,8 @@ export function DiffFileCard({
         <span className="spacer" />
         {diffFile && !collapsed ? (
           <>
-            <span className="additions">+{diffFile.additionLength}</span>
-            <span className="deletions">−{diffFile.deletionLength}</span>
+            <span className="additions">+{additions}</span>
+            <span className="deletions">−{deletions}</span>
           </>
         ) : null}
       </div>

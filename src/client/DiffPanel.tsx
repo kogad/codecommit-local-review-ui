@@ -1,8 +1,8 @@
 "use client";
 
 import type { Dispatch, ReactNode, SetStateAction } from "react";
-import { DiffModeEnum } from "@git-diff-view/react";
 import { DiffFileCard } from "./DiffFileCard";
+import type { DiffMode } from "./GitHubDiff";
 import { fileAnchorId } from "./fileAnchor";
 import { useT } from "./i18n/useT";
 import type { ChangedFile, CommentThread } from "../shared/types";
@@ -38,8 +38,8 @@ export function DiffPanel({
   threads: CommentThread[];
   commentable: boolean;
   theme: UiTheme;
-  mode: DiffModeEnum;
-  setMode: (mode: DiffModeEnum) => void;
+  mode: DiffMode;
+  setMode: (mode: DiffMode) => void;
   collapsed: Record<string, boolean>;
   setCollapsed: Dispatch<SetStateAction<Record<string, boolean>>>;
   keyPrefix: string;
@@ -57,15 +57,15 @@ export function DiffPanel({
         <div className="view-switch">
           <button
             type="button"
-            className={mode === DiffModeEnum.Unified ? "gh-btn active" : "gh-btn"}
-            onClick={() => setMode(DiffModeEnum.Unified)}
+            className={mode === "unified" ? "gh-btn active" : "gh-btn"}
+            onClick={() => setMode("unified")}
           >
             {t("diff.unified")}
           </button>
           <button
             type="button"
-            className={mode === DiffModeEnum.Split ? "gh-btn active" : "gh-btn"}
-            onClick={() => setMode(DiffModeEnum.Split)}
+            className={mode === "split" ? "gh-btn active" : "gh-btn"}
+            onClick={() => setMode("split")}
           >
             {t("diff.split")}
           </button>

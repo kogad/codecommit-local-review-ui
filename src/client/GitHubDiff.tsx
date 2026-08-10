@@ -1,20 +1,20 @@
 "use client";
 
-import { useMemo, useEffect } from "react";
-import {
-  DiffViewWithMultiSelect,
-  DiffModeEnum,
-  SplitSide,
-  getLang,
-  checkCurrentLineIsHidden,
-} from "@git-diff-view/react";
-import { generateDiffFile } from "@git-diff-view/file";
-import "@git-diff-view/react/styles/diff-view.css";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { FileDiff, type DiffLineAnnotation, type FileDiffMetadata } from "@pierre/diffs/react";
+import { parseDiffFromFile, type FileDiffOptions, type SelectedLineRange } from "@pierre/diffs";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { postComment, postReply } from "./api";
 import { sideToRelativeFileVersion } from "../shared/comment-position";
 import { prependRangeMarker, rootCommentId, type RangeSide } from "../shared/comment-range";
 import { ThreadBlock } from "./ThreadBlock";
+import {
+  commentSelection,
+  threadLineAnnotations,
+  type CommentSelection,
+  type DiffMode,
+  type ThreadAnnotation,
+} from "./pierreDiff";
 import { useT } from "./i18n/useT";
 import { apiErrorMessage } from "./i18n/errors";
 import { useDraft } from "./useDraft";
@@ -22,43 +22,30 @@ import { draftKey } from "./drafts";
 import type { CommentThread, RelativeFileVersion } from "../shared/types";
 import type { UiTheme } from "./useSystemTheme";
 
-export type DiffFileInstance = ReturnType<typeof generateDiffFile>;
+export type { DiffMode } from "./pierreDiff";
 
-// before/after 全文から DiffFile を構築する。テーマ変更時は再生成が必要
-// （initTheme はハイライト AST に影響するため useMemo のキーに theme を含める）。
-export function useGitHubDiffFile(
+// before/after 全文から Pierre の差分モデルを一度だけ構築し、表示と件数計算で共有する。
+export function usePierreDiffFile(
   path: string,
-  before: string | null,
-  after: string | null,
-  theme: UiTheme,
-): DiffFileInstance | null {
+  before: string | null | undefined,
+  after: string | null | undefined,
+  beforeCommit: string,
+  afterCommit: string,
+): FileDiffMetadata | null {
   return useMemo(() => {
-    if (before === null || after === null) return null;
-    const lang = getLang(path) ?? "plaintext";
-    const file = generateDiffFile(path, before, path, after, lang, lang);
-    file.initTheme(theme);
-    file.init();
-    file.buildSplitDiffLines();
-    file.buildUnifiedDiffLines();
-    return file;
-  }, [path, before, after, theme]);
+    if (before === undefined || after === undefined || (before === null && after === null)) {
+      return null;
+    }
+    return parseDiffFromFile(
+      before === null
+        ? null
+        : { name: path, contents: before, cacheKey: `${beforeCommit}:${path}` },
+      after === null ? null : { name: path, contents: after, cacheKey: `${afterCommit}:${path}` },
+    );
+  }, [path, before, after, beforeCommit, afterCommit]);
 }
 
-// CodeCommit スレッドを @git-diff-view の extendData（side × 実ファイル行番号）へ。
-// BEFORE=old(destination) / AFTER=new(source) — filePosition は 1 始まりの実ファイル行。
-function buildExtendData(threads: CommentThread[], path: string) {
-  const oldFile: Record<string, { data: CommentThread[] }> = {};
-  const newFile: Record<string, { data: CommentThread[] }> = {};
-  for (const t of threads) {
-    const loc = t.location;
-    if (!loc || loc.filePath !== path) continue;
-    const bucket = loc.relativeFileVersion === "AFTER" ? newFile : oldFile;
-    const key = String(loc.filePosition);
-    bucket[key] ??= { data: [] };
-    bucket[key].data.push(t);
-  }
-  return { oldFile, newFile };
-}
+type ReviewAnnotation = ThreadAnnotation | { kind: "form"; selection: CommentSelection };
 
 export function GitHubDiff({
   repo,
@@ -75,9 +62,9 @@ export function GitHubDiff({
   repo: string;
   prId: string;
   filePath: string;
-  diffFile: DiffFileInstance;
+  diffFile: FileDiffMetadata;
   threads: CommentThread[];
-  mode: DiffModeEnum;
+  mode: DiffMode;
   theme: UiTheme;
   beforeCommit: string;
   afterCommit: string;
@@ -89,70 +76,94 @@ export function GitHubDiff({
     mutationFn: (p: { inReplyTo: string; content: string }) => postReply(repo, prId, p),
     onSuccess: invalidate,
   });
+  const [selectedLines, setSelectedLines] = useState<SelectedLineRange | null>(null);
+  const threadAnnotations = useMemo(
+    () => threadLineAnnotations(threads, filePath),
+    [threads, filePath],
+  );
+  const selection = useMemo(() => commentSelection(selectedLines), [selectedLines]);
+  const lineAnnotations = useMemo<DiffLineAnnotation<ReviewAnnotation>[]>(
+    () => [
+      ...threadAnnotations,
+      ...(selection
+        ? [
+            {
+              side: selection.annotationSide,
+              lineNumber: selection.end,
+              metadata: { kind: "form" as const, selection },
+            },
+          ]
+        : []),
+    ],
+    [threadAnnotations, selection],
+  );
+  const selectLines = useCallback((range: SelectedLineRange | null) => {
+    setSelectedLines(commentSelection(range) ? range : null);
+  }, []);
+  const options = useMemo<FileDiffOptions<ReviewAnnotation>>(
+    () => ({
+      diffStyle: mode,
+      diffIndicators: "classic",
+      disableFileHeader: true,
+      hunkSeparators: "line-info-basic",
+      themeType: theme,
+      // コメントを折り畳み領域に隠さない。以前と同じく対象ファイルだけ全展開する。
+      expandUnchanged: threadAnnotations.length > 0,
+      enableLineSelection: commentable,
+      enableGutterUtility: commentable,
+      controlledSelection: true,
+      onLineSelected: selectLines,
+      onGutterUtilityClick: selectLines,
+    }),
+    [mode, theme, threadAnnotations.length, commentable, selectLines],
+  );
 
-  const extendData = useMemo(() => buildExtendData(threads, filePath), [threads, filePath]);
-
-  // @git-diff-view は hunk 外の未変更行を折り畳み、その行の extend 行（スレッド）を描画しない。
-  // コメント行が隠れている場合は全展開して、コメントが見えなくならないようにする。
   useEffect(() => {
-    const hasHidden = threads.some((th) => {
-      const loc = th.location;
-      if (!loc || loc.filePath !== filePath) return false;
-      const side = loc.relativeFileVersion === "AFTER" ? SplitSide.new : SplitSide.old;
-      const hidden = checkCurrentLineIsHidden(diffFile, loc.filePosition, side);
-      return hidden.split || hidden.unified;
-    });
-    if (hasHidden) {
-      diffFile.onAllExpand("split");
-      diffFile.onAllExpand("unified");
-    }
-  }, [diffFile, threads, filePath]);
+    setSelectedLines(null);
+  }, [diffFile, commentable]);
 
   return (
-    <DiffViewWithMultiSelect<CommentThread[]>
-      diffFile={diffFile}
-      diffViewMode={mode}
-      diffViewTheme={theme}
-      diffViewHighlight
-      diffViewWrap={false}
-      diffViewFontSize={14}
-      diffViewAddWidget={commentable}
-      enableMultiSelect={commentable}
-      renderWidgetLine={({ side, lineNumber, fromLineNumber, onClose }) => (
-        <InlineCommentForm
-          repo={repo}
-          prId={prId}
-          filePath={filePath}
-          relativeFileVersion={sideToRelativeFileVersion(
-            side === SplitSide.new ? "modified" : "original",
-          )}
-          side={side === SplitSide.new ? "new" : "old"}
-          lineNumber={lineNumber}
-          fromLine={fromLineNumber}
-          beforeCommit={beforeCommit}
-          afterCommit={afterCommit}
-          onClose={onClose}
-          onPosted={invalidate}
-        />
-      )}
-      extendData={extendData}
-      renderExtendLine={({ data }) => (
-        <>
-          {(data ?? []).map((t) => (
-            <ThreadBlock
-              key={t.comments[0]?.commentId ?? "empty"}
-              thread={t}
-              disabled={reply.isPending}
-              onReply={(content) => {
-                const rootId = rootCommentId(t.comments);
-                return rootId
-                  ? reply.mutateAsync({ inReplyTo: rootId, content })
-                  : Promise.resolve();
-              }}
-            />
-          ))}
-        </>
-      )}
+    <FileDiff<ReviewAnnotation>
+      className="pierre-diff"
+      fileDiff={diffFile}
+      options={options}
+      selectedLines={selectedLines}
+      lineAnnotations={lineAnnotations}
+      renderAnnotation={({ metadata }) =>
+        metadata.kind === "form" ? (
+          <InlineCommentForm
+            repo={repo}
+            prId={prId}
+            filePath={filePath}
+            relativeFileVersion={sideToRelativeFileVersion(
+              metadata.selection.side === "new" ? "modified" : "original",
+            )}
+            side={metadata.selection.side}
+            lineNumber={metadata.selection.end}
+            fromLine={metadata.selection.start}
+            beforeCommit={beforeCommit}
+            afterCommit={afterCommit}
+            onClose={() => setSelectedLines(null)}
+            onPosted={invalidate}
+          />
+        ) : (
+          <>
+            {metadata.threads.map((thread) => (
+              <ThreadBlock
+                key={rootCommentId(thread.comments) ?? "empty"}
+                thread={thread}
+                disabled={reply.isPending}
+                onReply={(content) => {
+                  const rootId = rootCommentId(thread.comments);
+                  return rootId
+                    ? reply.mutateAsync({ inReplyTo: rootId, content })
+                    : Promise.resolve();
+                }}
+              />
+            ))}
+          </>
+        )
+      }
     />
   );
 }
@@ -182,7 +193,6 @@ function InlineCommentForm({
   onClose: () => void;
   onPosted: () => void;
 }) {
-  // 範囲の始端/終端。コメントは終端行（lineNumber）にアンカーする（GitHub 準拠）。
   const start = Math.min(fromLine, lineNumber);
   const end = Math.max(fromLine, lineNumber);
   const isRange = start !== end;
@@ -215,7 +225,7 @@ function InlineCommentForm({
         content: prependRangeMarker(content, { start, end, side }),
         beforeCommitId: beforeCommit,
         afterCommitId: afterCommit,
-        location: { filePath, filePosition: lineNumber, relativeFileVersion },
+        location: { filePath, filePosition: end, relativeFileVersion },
       }),
     onSuccess: () => {
       clear();
@@ -225,7 +235,7 @@ function InlineCommentForm({
   });
   return (
     <form
-      className="widget-form"
+      className="widget-form pierre-comment-form"
       onSubmit={(e) => {
         e.preventDefault();
         const v = text.trim();

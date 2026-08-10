@@ -445,6 +445,11 @@ textarea {
 .diff-card-body {
   overflow-x: auto;
 }
+.pierre-diff {
+  --diffs-gap-style: none;
+  display: block;
+  min-width: 100%;
+}
 .diff-card-note {
   padding: 12px;
   color: var(--fg-muted);
@@ -542,6 +547,11 @@ textarea {
   display: flex;
   flex-direction: column;
   gap: 8px;
+}
+.pierre-comment-form {
+  margin: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
 }
 .widget-form .row {
   display: flex;
