@@ -18,12 +18,14 @@ describe("getMergeOptions", () => {
       mergeOptions: ["FAST_FORWARD_MERGE", "SQUASH_MERGE", "THREE_WAY_MERGE"],
       sourceCommitId: "src1",
       destinationCommitId: "dst1",
+      baseCommitId: "base1",
     });
     const info = await getMergeOptions(new CodeCommitClient({}), "repo-a", "feature", "main");
     expect(info).toEqual({
       strategies: ["FAST_FORWARD", "SQUASH", "THREE_WAY"],
       sourceCommitId: "src1",
       destinationCommitId: "dst1",
+      baseCommitId: "base1",
     });
     const call = ccMock.commandCalls(GetMergeOptionsCommand)[0];
     expect(call.args[0].input).toMatchObject({

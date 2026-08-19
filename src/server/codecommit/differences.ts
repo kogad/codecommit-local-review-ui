@@ -44,10 +44,12 @@ export async function getPullRequestDifferences(
 ): Promise<PrDifferences> {
   const pr = await client.send(new GetPullRequestCommand({ pullRequestId }));
   const target = pr.pullRequest?.pullRequestTargets?.[0];
-  return getDifferencesBetween(
+  const destinationCommit = target?.destinationCommit ?? "";
+  const diff = await getDifferencesBetween(
     client,
     repositoryName,
-    target?.destinationCommit ?? "",
+    target?.mergeBase ?? destinationCommit,
     target?.sourceCommit ?? "",
   );
+  return { ...diff, commentBeforeCommit: destinationCommit || diff.beforeCommit };
 }

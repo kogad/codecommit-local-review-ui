@@ -1,7 +1,12 @@
 import { Hono } from "hono";
 import { getCodeCommitClient, resetCodeCommitClient } from "./codecommit/client";
-import { listRepositories } from "./codecommit/repos";
-import { listPullRequests, getPullRequest } from "./codecommit/pulls";
+import {
+  getRepositoryDetails,
+  getRepositoryTree,
+  listBranches,
+  listRepositories,
+} from "./codecommit/repos";
+import { createPullRequest, listPullRequests, getPullRequest } from "./codecommit/pulls";
 import { getPullRequestDifferences, getDifferencesBetween } from "./codecommit/differences";
 import { listPrCommits } from "./codecommit/commits";
 import { getFileContent } from "./codecommit/file";
@@ -19,6 +24,42 @@ app.get("/repos", async (c) => {
   return c.json({ repositories });
 });
 
+app.get("/repos/:repo", async (c) => {
+  const repo = c.req.param("repo");
+  const client = getCodeCommitClient();
+  const [repository, branches] = await Promise.all([
+    getRepositoryDetails(client, repo),
+    listBranches(client, repo),
+  ]);
+  return c.json({ repository, branches });
+});
+
+app.get("/repos/:repo/tree", async (c) => {
+  const repo = c.req.param("repo");
+  const ref = c.req.query("ref");
+  if (!ref) {
+    return c.json({ error: "ref is required", code: "VALIDATION" }, 400);
+  }
+  const tree = await getRepositoryTree(
+    getCodeCommitClient(),
+    repo,
+    ref,
+    c.req.query("path") ?? "/",
+  );
+  return c.json(tree);
+});
+
+app.get("/repos/:repo/file", async (c) => {
+  const repo = c.req.param("repo");
+  const path = c.req.query("path");
+  const ref = c.req.query("ref");
+  if (!path || !ref) {
+    return c.json({ error: "path and ref are required", code: "VALIDATION" }, 400);
+  }
+  const file = await getFileContent(getCodeCommitClient(), repo, ref, path);
+  return c.json(file);
+});
+
 app.get("/repos/:repo/pulls", async (c) => {
   const repo = c.req.param("repo");
   const statusParam = c.req.query("status") ?? "OPEN";
@@ -28,6 +69,40 @@ app.get("/repos/:repo/pulls", async (c) => {
   const status = statusParam === "ALL" ? undefined : statusParam;
   const pullRequests = await listPullRequests(getCodeCommitClient(), repo, status);
   return c.json({ pullRequests });
+});
+
+app.post("/repos/:repo/pulls", async (c) => {
+  const repositoryName = c.req.param("repo");
+  const body = await c.req.json();
+  const title = typeof body.title === "string" ? body.title.trim() : "";
+  const description = typeof body.description === "string" ? body.description.trim() : "";
+  const sourceReference =
+    typeof body.sourceReference === "string" ? body.sourceReference.trim() : "";
+  const destinationReference =
+    typeof body.destinationReference === "string" ? body.destinationReference.trim() : "";
+  if (!title || !sourceReference || !destinationReference) {
+    return c.json(
+      {
+        error: "title, sourceReference, and destinationReference are required",
+        code: "VALIDATION",
+      },
+      400,
+    );
+  }
+  if (sourceReference === destinationReference) {
+    return c.json(
+      { error: "sourceReference and destinationReference must differ", code: "VALIDATION" },
+      400,
+    );
+  }
+  const pullRequest = await createPullRequest(getCodeCommitClient(), {
+    repositoryName,
+    title,
+    description: description || undefined,
+    sourceReference,
+    destinationReference,
+  });
+  return c.json({ pullRequest }, 201);
 });
 
 app.get("/repos/:repo/pulls/:prId", async (c) => {
@@ -50,6 +125,27 @@ app.get("/repos/:repo/diff", async (c) => {
     return c.json({ error: "after is required", code: "VALIDATION" }, 400);
   }
   const diff = await getDifferencesBetween(getCodeCommitClient(), repo, before, after);
+  return c.json(diff);
+});
+
+app.get("/repos/:repo/compare", async (c) => {
+  const repo = c.req.param("repo");
+  const source = c.req.query("source");
+  const destination = c.req.query("destination");
+  if (!source || !destination || source === destination) {
+    return c.json(
+      { error: "different source and destination are required", code: "VALIDATION" },
+      400,
+    );
+  }
+  const client = getCodeCommitClient();
+  const merge = await getMergeOptions(client, repo, source, destination);
+  const diff = await getDifferencesBetween(
+    client,
+    repo,
+    merge.baseCommitId || merge.destinationCommitId,
+    merge.sourceCommitId,
+  );
   return c.json(diff);
 });
 

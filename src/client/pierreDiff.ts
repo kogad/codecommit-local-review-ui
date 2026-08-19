@@ -38,10 +38,14 @@ export function threadLineAnnotations(
   return [...grouped.values()];
 }
 
-export function commentSelection(range: SelectedLineRange | null): CommentSelection | null {
+export function commentSelection(
+  range: SelectedLineRange | null,
+  beforeSideCommentable = true,
+): CommentSelection | null {
   if (!range?.side) return null;
   const endSide = range.endSide ?? range.side;
   if (endSide !== range.side) return null;
+  if (!beforeSideCommentable && range.side === "deletions") return null;
   return {
     start: Math.min(range.start, range.end),
     end: Math.max(range.start, range.end),

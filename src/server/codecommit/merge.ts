@@ -35,6 +35,7 @@ export async function getMergeOptions(
     strategies,
     sourceCommitId: res.sourceCommitId ?? "",
     destinationCommitId: res.destinationCommitId ?? "",
+    ...(res.baseCommitId ? { baseCommitId: res.baseCommitId } : {}),
   };
 }
 

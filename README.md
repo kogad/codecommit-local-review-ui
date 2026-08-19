@@ -1,14 +1,16 @@
-# CodeCommit Local Review UI
+# CodeCommit Workspace
 
-A local, GitHub-style web UI for reviewing **AWS CodeCommit** pull requests.
+A local, GitHub-style web UI for browsing and reviewing **AWS CodeCommit** repositories.
 
-The CodeCommit console's built-in PR review experience is hard to use for real reviews (large diffs are unwieldy, commenting is limited). This tool gives you a fast, local review UI while keeping every review artifact — comments, approvals, merges — **in CodeCommit itself** via its APIs. No other database or service stores your data.
+The CodeCommit console is hard to use for day-to-day code browsing and review. This tool adds a practical repository browser and pull request workflow while keeping every review artifact — pull requests, comments, approvals, merges — **in CodeCommit itself** via its APIs. No other database or service stores your data.
 
 > Runs locally (`next dev`) against your own AWS account. AWS calls happen only on the server side; credentials are never sent to the browser.
 
 ## Features
 
-- **Repository & PR lists** — browse repositories and pull requests, filter PRs by status (Open / Closed / All) with Open / Merged / Closed badges.
+- **Repository browser** — switch branches, navigate folders with breadcrumbs, inspect files with syntax highlighting, and copy the HTTPS clone URL.
+- **Pull request creation** — choose base/compare branches, preview the merge-base diff, add a title and description, and create the PR in CodeCommit.
+- **Repository & PR lists** — find repositories and filter PRs by status (Open / Closed / All) with Open / Merged / Closed badges.
 - **Code review diff** — powered by [`@pierre/diffs`](https://github.com/pierrecomputer/pierre): Unified / Split toggle, Shiki syntax highlighting, line/range comments, expandable hunks, stacked files with a file tree, lazy-loaded file contents, and a theme that follows your system light/dark setting.
 - **Overall & per-commit diffs** — review the whole PR, or step through individual commits with a selector and prev/next navigation.
 - **Inline comments & threads** — click a line to comment, view existing threads, and reply (multi-line, auto-growing input; Enter inserts a newline, the button submits).
@@ -54,7 +56,7 @@ Then start the dev server:
 pnpm dev
 ```
 
-Open <http://localhost:3000> (set `PORT` to use a different port). Pick a repository → a pull request → review, comment, approve, and merge.
+Open <http://localhost:3000> (set `PORT` to use a different port). Pick a repository to browse code, create a pull request, or review an existing one.
 
 > **Credentials & expiry:** the app relies on the default credential provider chain. If you use temporary credentials (e.g. SSO / assumed roles) and they expire, API calls fail with an auth message asking you to re-authenticate; refresh your credentials and retry — no server restart needed.
 >
@@ -89,4 +91,4 @@ docs/                    Design specs and implementation plans
 
 ## Status
 
-Implements repository/PR browsing, diff viewing, inline & PR-wide comments, approvals, merging, and i18n. Tests mock the AWS SDK; verify against a non-production repository before pointing it at anything important.
+Implements code browsing, PR creation and management, Pierre-powered diff viewing, inline & PR-wide comments, approvals, merging, and i18n. Tests mock the AWS SDK; verify against a non-production repository before pointing it at anything important.

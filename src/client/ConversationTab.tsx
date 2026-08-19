@@ -98,7 +98,7 @@ export function ConversationTab({ repo, prId }: { repo: string; prId: string }) 
               repo={repo}
               prId={prId}
               threads={threads}
-              beforeCommit={diffQ.data.beforeCommit}
+              beforeCommit={diffQ.data.commentBeforeCommit ?? diffQ.data.beforeCommit}
               afterCommit={diffQ.data.afterCommit}
             />
           ) : null}
@@ -113,7 +113,7 @@ export function ConversationTab({ repo, prId }: { repo: string; prId: string }) 
             <AddCommentForm
               repo={repo}
               prId={prId}
-              beforeCommit={diffQ.data.beforeCommit}
+              beforeCommit={diffQ.data.commentBeforeCommit ?? diffQ.data.beforeCommit}
               afterCommit={diffQ.data.afterCommit}
             />
           </div>

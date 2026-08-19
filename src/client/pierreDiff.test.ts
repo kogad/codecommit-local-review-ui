@@ -51,4 +51,9 @@ describe("commentSelection", () => {
       }),
     ).toBeNull();
   });
+
+  it("表示baseとコメントbaseが違う場合は旧側の選択を拒否する", () => {
+    expect(commentSelection({ start: 3, end: 3, side: "deletions" }, false)).toBeNull();
+    expect(commentSelection({ start: 3, end: 3, side: "additions" }, false)?.side).toBe("new");
+  });
 });

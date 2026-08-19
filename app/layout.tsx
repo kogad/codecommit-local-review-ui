@@ -6,7 +6,8 @@ import { I18nProvider } from "@/src/client/i18n/I18nProvider";
 import { LanguageToggle } from "@/src/client/LanguageToggle";
 
 export const metadata = {
-  title: "CodeCommit Review UI",
+  title: "CodeCommit Workspace",
+  description: "A practical local workspace for AWS CodeCommit",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
@@ -17,8 +18,12 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <I18nProvider>
             <header className="gh-header">
               <Link href="/" className="brand">
-                CodeCommit Review
+                <span className="brand-mark" aria-hidden="true">
+                  &lt;/&gt;
+                </span>
+                <span>CodeCommit Workspace</span>
               </Link>
+              <span className="local-badge">LOCAL</span>
               <LanguageToggle />
             </header>
             {children}

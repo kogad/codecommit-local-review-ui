@@ -11,10 +11,12 @@ const ccMock = mockClient(CodeCommitClient);
 beforeEach(() => ccMock.reset());
 
 describe("getPullRequestDifferences", () => {
-  it("destination/source コミット対で全件の差分を返す", async () => {
+  it("mergeBase/source の差分とコメント用 destinationCommit を返す", async () => {
     ccMock.on(GetPullRequestCommand, { pullRequestId: "1" }).resolves({
       pullRequest: {
-        pullRequestTargets: [{ destinationCommit: "dest1", sourceCommit: "src1" }],
+        pullRequestTargets: [
+          { destinationCommit: "dest1", mergeBase: "base1", sourceCommit: "src1" },
+        ],
       },
     });
     ccMock.on(GetDifferencesCommand).resolves({
@@ -29,11 +31,30 @@ describe("getPullRequestDifferences", () => {
 
     const result = await getPullRequestDifferences(new CodeCommitClient({}), "repo-a", "1");
 
-    expect(result.beforeCommit).toBe("dest1");
+    expect(result.beforeCommit).toBe("base1");
+    expect(result.commentBeforeCommit).toBe("dest1");
     expect(result.afterCommit).toBe("src1");
     expect(result.files).toEqual([
       { path: "README.md", changeType: "M", beforeBlobId: "b1", afterBlobId: "a1" },
     ]);
+    expect(ccMock.commandCalls(GetDifferencesCommand)[0].args[0].input).toMatchObject({
+      beforeCommitSpecifier: "base1",
+      afterCommitSpecifier: "src1",
+    });
+  });
+
+  it("mergeBase が無い場合は destinationCommit を差分にも使う", async () => {
+    ccMock.on(GetPullRequestCommand).resolves({
+      pullRequest: {
+        pullRequestTargets: [{ destinationCommit: "dest1", sourceCommit: "src1" }],
+      },
+    });
+    ccMock.on(GetDifferencesCommand).resolves({ differences: [] });
+
+    const result = await getPullRequestDifferences(new CodeCommitClient({}), "repo-a", "1");
+
+    expect(result.beforeCommit).toBe("dest1");
+    expect(result.commentBeforeCommit).toBe("dest1");
   });
 
   it("GetDifferences の大文字 NextToken を辿って全件取得する", async () => {

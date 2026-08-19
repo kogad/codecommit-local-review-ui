@@ -2,7 +2,7 @@
 
 import { useId, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { fetchFile } from "./api";
+import { fetchRepositoryFile } from "./api";
 import { snippetDiffRows, type SnippetRow } from "./snippetDiff";
 import { useT } from "./i18n/useT";
 import type { RangeSide } from "../shared/comment-range";
@@ -39,14 +39,14 @@ export function RangeSnippet({
   const otherCommit = side === "new" ? beforeCommit : afterCommit;
   const q = useQuery({
     queryKey: ["file", repo, prId, path, commit],
-    queryFn: () => fetchFile(repo, prId, path, commit),
+    queryFn: () => fetchRepositoryFile(repo, commit, path),
     enabled: open,
   });
   // diff の背景色付けに使う反対側の全文（DiffFileCard とクエリキーを共有しキャッシュを再利用）。
   // 取得できない場合（追加/削除ファイル等）は色無しで表示にフォールバックする。
   const otherQ = useQuery({
     queryKey: ["file", repo, prId, path, otherCommit],
-    queryFn: () => fetchFile(repo, prId, path, otherCommit),
+    queryFn: () => fetchRepositoryFile(repo, otherCommit, path),
     enabled: open,
     retry: false,
   });

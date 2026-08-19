@@ -1,5 +1,6 @@
 import {
   CodeCommitClient,
+  CreatePullRequestCommand,
   ListPullRequestsCommand,
   GetPullRequestCommand,
   type PullRequest,
@@ -66,4 +67,30 @@ export async function listPullRequests(
   });
 
   return mapWithConcurrency(ids, 10, (id) => getPullRequest(client, id));
+}
+
+export async function createPullRequest(
+  client: CodeCommitClient,
+  input: {
+    repositoryName: string;
+    title: string;
+    description?: string;
+    sourceReference: string;
+    destinationReference: string;
+  },
+): Promise<PullRequestSummary> {
+  const result = await client.send(
+    new CreatePullRequestCommand({
+      title: input.title,
+      description: input.description,
+      targets: [
+        {
+          repositoryName: input.repositoryName,
+          sourceReference: input.sourceReference,
+          destinationReference: input.destinationReference,
+        },
+      ],
+    }),
+  );
+  return toSummary(result.pullRequest, result.pullRequest?.pullRequestId ?? "");
 }

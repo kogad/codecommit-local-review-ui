@@ -1,5 +1,7 @@
 import type {
   RepoSummary,
+  RepositoryDetails,
+  RepositoryTree,
   PullRequestSummary,
   PrDifferences,
   FileContent,
@@ -29,6 +31,26 @@ export function fetchRepos(): Promise<{ repositories: RepoSummary[] }> {
   return getJson("/api/repos");
 }
 
+export function fetchRepository(
+  repo: string,
+): Promise<{ repository: RepositoryDetails; branches: string[] }> {
+  return getJson(`/api/repos/${encodeURIComponent(repo)}`);
+}
+
+export function fetchRepositoryTree(
+  repo: string,
+  ref: string,
+  path = "/",
+): Promise<RepositoryTree> {
+  const params = new URLSearchParams({ ref, path });
+  return getJson(`/api/repos/${encodeURIComponent(repo)}/tree?${params.toString()}`);
+}
+
+export function fetchRepositoryFile(repo: string, ref: string, path: string): Promise<FileContent> {
+  const params = new URLSearchParams({ ref, path });
+  return getJson(`/api/repos/${encodeURIComponent(repo)}/file?${params.toString()}`);
+}
+
 export function fetchPulls(
   repo: string,
   status?: "OPEN" | "CLOSED" | "ALL",
@@ -47,18 +69,6 @@ export function fetchPull(
 export function fetchDifferences(repo: string, prId: string): Promise<PrDifferences> {
   return getJson(
     `/api/repos/${encodeURIComponent(repo)}/pulls/${encodeURIComponent(prId)}/differences`,
-  );
-}
-
-export function fetchFile(
-  repo: string,
-  prId: string,
-  path: string,
-  commit: string,
-): Promise<FileContent> {
-  return getJson(
-    `/api/repos/${encodeURIComponent(repo)}/pulls/${encodeURIComponent(prId)}/file` +
-      `?path=${encodeURIComponent(path)}&commit=${encodeURIComponent(commit)}`,
   );
 }
 
@@ -81,6 +91,30 @@ async function postJson(url: string, payload: unknown): Promise<void> {
       status: res.status,
     });
   }
+}
+
+export async function createPullRequest(
+  repo: string,
+  payload: {
+    title: string;
+    description?: string;
+    sourceReference: string;
+    destinationReference: string;
+  },
+): Promise<{ pullRequest: PullRequestSummary }> {
+  const res = await fetch(`/api/repos/${encodeURIComponent(repo)}/pulls`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) {
+    const body = (await res.json().catch(() => ({}))) as { error?: string; code?: string };
+    throw new ApiError(body.error ?? `Request failed (${res.status})`, {
+      code: body.code,
+      status: res.status,
+    });
+  }
+  return res.json() as Promise<{ pullRequest: PullRequestSummary }>;
 }
 
 export function postComment(
@@ -124,6 +158,15 @@ export function fetchDiffBetween(
   const params = new URLSearchParams({ after });
   if (before) params.set("before", before);
   return getJson(`/api/repos/${encodeURIComponent(repo)}/diff?${params.toString()}`);
+}
+
+export function fetchBranchComparison(
+  repo: string,
+  destination: string,
+  source: string,
+): Promise<PrDifferences> {
+  const params = new URLSearchParams({ destination, source });
+  return getJson(`/api/repos/${encodeURIComponent(repo)}/compare?${params.toString()}`);
 }
 
 export function fetchApproval(repo: string, prId: string): Promise<ApprovalInfo> {

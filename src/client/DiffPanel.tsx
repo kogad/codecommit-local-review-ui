@@ -18,6 +18,7 @@ export function DiffPanel({
   files,
   beforeCommit,
   afterCommit,
+  commentBeforeCommit,
   threads,
   commentable,
   theme,
@@ -35,6 +36,7 @@ export function DiffPanel({
   files: ChangedFile[];
   beforeCommit: string;
   afterCommit: string;
+  commentBeforeCommit?: string;
   threads: CommentThread[];
   commentable: boolean;
   theme: UiTheme;
@@ -110,6 +112,7 @@ export function DiffPanel({
                 file={f}
                 beforeCommit={beforeCommit}
                 afterCommit={afterCommit}
+                commentBeforeCommit={commentBeforeCommit}
                 threads={threads}
                 mode={mode}
                 theme={theme}

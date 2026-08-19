@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { fetchFile, postReply } from "./api";
+import { fetchRepositoryFile, postReply } from "./api";
 import { GitHubDiff, usePierreDiffFile, type DiffMode } from "./GitHubDiff";
 import { ThreadBlock } from "./ThreadBlock";
 import { fileAnchorId } from "./fileAnchor";
@@ -29,6 +29,7 @@ export function DiffFileCard({
   file,
   beforeCommit,
   afterCommit,
+  commentBeforeCommit,
   threads,
   mode,
   theme,
@@ -41,6 +42,7 @@ export function DiffFileCard({
   file: ChangedFile;
   beforeCommit: string;
   afterCommit: string;
+  commentBeforeCommit?: string;
   threads: CommentThread[];
   mode: DiffMode;
   theme: UiTheme;
@@ -55,12 +57,12 @@ export function DiffFileCard({
   // 展開分を取得する。巨大 PR では「すべて折りたたむ」で取得を抑止できる。
   const beforeQ = useQuery({
     queryKey: ["file", repo, prId, file.path, beforeCommit],
-    queryFn: () => fetchFile(repo, prId, file.path, beforeCommit),
+    queryFn: () => fetchRepositoryFile(repo, beforeCommit, file.path),
     enabled: !collapsed && needBefore,
   });
   const afterQ = useQuery({
     queryKey: ["file", repo, prId, file.path, afterCommit],
-    queryFn: () => fetchFile(repo, prId, file.path, afterCommit),
+    queryFn: () => fetchRepositoryFile(repo, afterCommit, file.path),
     enabled: !collapsed && needAfter,
   });
 
@@ -142,6 +144,7 @@ export function DiffFileCard({
               theme={theme}
               beforeCommit={beforeCommit}
               afterCommit={afterCommit}
+              commentBeforeCommit={commentBeforeCommit}
               commentable={commentable}
             />
           ) : null}

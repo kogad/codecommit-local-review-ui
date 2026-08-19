@@ -9,7 +9,7 @@ import { useT } from "./i18n/useT";
 import { apiErrorMessage } from "./i18n/errors";
 import type { UiTheme } from "./useSystemTheme";
 
-// Files changed タブ: PR 全体差分（destination×source、コメント可）。
+// Files changed タブ: PR 全体差分（merge-base×source、コメント可）。
 // 差分クエリの loading/error はこのタブ内で完結させる（他タブを巻き込まない）。
 export function FilesChangedTab({
   repo,
@@ -54,6 +54,7 @@ export function FilesChangedTab({
       files={diffQ.data.files}
       beforeCommit={diffQ.data.beforeCommit}
       afterCommit={diffQ.data.afterCommit}
+      commentBeforeCommit={diffQ.data.commentBeforeCommit}
       threads={commentsQ.data?.threads ?? []}
       commentable={true}
       theme={theme}

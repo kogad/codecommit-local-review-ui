@@ -3,6 +3,27 @@ export type RepoSummary = {
   repositoryId?: string;
 };
 
+export type RepositoryDetails = RepoSummary & {
+  description?: string;
+  defaultBranch?: string;
+  lastModifiedDate?: string;
+  cloneUrlHttp?: string;
+  cloneUrlSsh?: string;
+};
+
+export type RepositoryTreeEntry = {
+  name: string;
+  path: string;
+  kind: "folder" | "file" | "symlink" | "submodule";
+  objectId?: string;
+};
+
+export type RepositoryTree = {
+  path: string;
+  commitId: string;
+  entries: RepositoryTreeEntry[];
+};
+
 export type PullRequestSummary = {
   pullRequestId: string;
   title: string;
@@ -27,6 +48,7 @@ export type ChangedFile = {
 export type PrDifferences = {
   beforeCommit: string;
   afterCommit: string;
+  commentBeforeCommit?: string;
   files: ChangedFile[];
 };
 
@@ -77,6 +99,7 @@ export type MergeOptionsInfo = {
   strategies: MergeStrategy[];
   sourceCommitId: string;
   destinationCommitId: string;
+  baseCommitId?: string;
 };
 
 export type MergeResult = {

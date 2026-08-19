@@ -57,6 +57,7 @@ export function GitHubDiff({
   theme,
   beforeCommit,
   afterCommit,
+  commentBeforeCommit = beforeCommit,
   commentable,
 }: {
   repo: string;
@@ -68,6 +69,7 @@ export function GitHubDiff({
   theme: UiTheme;
   beforeCommit: string;
   afterCommit: string;
+  commentBeforeCommit?: string;
   commentable: boolean;
 }) {
   const qc = useQueryClient();
@@ -77,15 +79,20 @@ export function GitHubDiff({
     onSuccess: invalidate,
   });
   const [selectedLines, setSelectedLines] = useState<SelectedLineRange | null>(null);
+  const [commenting, setCommenting] = useState(false);
   const threadAnnotations = useMemo(
     () => threadLineAnnotations(threads, filePath),
     [threads, filePath],
   );
-  const selection = useMemo(() => commentSelection(selectedLines), [selectedLines]);
+  const beforeSideCommentable = commentBeforeCommit === beforeCommit;
+  const selection = useMemo(
+    () => commentSelection(selectedLines, beforeSideCommentable),
+    [selectedLines, beforeSideCommentable],
+  );
   const lineAnnotations = useMemo<DiffLineAnnotation<ReviewAnnotation>[]>(
     () => [
       ...threadAnnotations,
-      ...(selection
+      ...(selection && commenting
         ? [
             {
               side: selection.annotationSide,
@@ -95,11 +102,16 @@ export function GitHubDiff({
           ]
         : []),
     ],
-    [threadAnnotations, selection],
+    [threadAnnotations, selection, commenting],
   );
-  const selectLines = useCallback((range: SelectedLineRange | null) => {
-    setSelectedLines(commentSelection(range) ? range : null);
-  }, []);
+  const selectLines = useCallback(
+    (range: SelectedLineRange | null) => {
+      const next = commentSelection(range, beforeSideCommentable) ? range : null;
+      setSelectedLines(next);
+      setCommenting(next !== null);
+    },
+    [beforeSideCommentable],
+  );
   const options = useMemo<FileDiffOptions<ReviewAnnotation>>(
     () => ({
       diffStyle: mode,
@@ -107,19 +119,18 @@ export function GitHubDiff({
       disableFileHeader: true,
       hunkSeparators: "line-info-basic",
       themeType: theme,
-      // コメントを折り畳み領域に隠さない。以前と同じく対象ファイルだけ全展開する。
-      expandUnchanged: threadAnnotations.length > 0,
       enableLineSelection: commentable,
       enableGutterUtility: commentable,
       controlledSelection: true,
       onLineSelected: selectLines,
       onGutterUtilityClick: selectLines,
     }),
-    [mode, theme, threadAnnotations.length, commentable, selectLines],
+    [mode, theme, commentable, selectLines],
   );
 
   useEffect(() => {
     setSelectedLines(null);
+    setCommenting(false);
   }, [diffFile, commentable]);
 
   return (
@@ -141,10 +152,16 @@ export function GitHubDiff({
             side={metadata.selection.side}
             lineNumber={metadata.selection.end}
             fromLine={metadata.selection.start}
-            beforeCommit={beforeCommit}
+            beforeCommit={commentBeforeCommit}
             afterCommit={afterCommit}
-            onClose={() => setSelectedLines(null)}
-            onPosted={invalidate}
+            onCancel={() => {
+              setSelectedLines(null);
+              setCommenting(false);
+            }}
+            onPosted={() => {
+              void invalidate();
+              setCommenting(false);
+            }}
           />
         ) : (
           <>
@@ -178,7 +195,7 @@ function InlineCommentForm({
   fromLine,
   beforeCommit,
   afterCommit,
-  onClose,
+  onCancel,
   onPosted,
 }: {
   repo: string;
@@ -190,7 +207,7 @@ function InlineCommentForm({
   fromLine: number;
   beforeCommit: string;
   afterCommit: string;
-  onClose: () => void;
+  onCancel: () => void;
   onPosted: () => void;
 }) {
   const start = Math.min(fromLine, lineNumber);
@@ -230,7 +247,6 @@ function InlineCommentForm({
     onSuccess: () => {
       clear();
       onPosted();
-      onClose();
     },
   });
   return (
@@ -257,7 +273,7 @@ function InlineCommentForm({
         {mutation.error ? (
           <span className="error-text">{apiErrorMessage(mutation.error, t)}</span>
         ) : null}
-        <button type="button" className="gh-btn" onClick={onClose}>
+        <button type="button" className="gh-btn" onClick={onCancel}>
           {t("comment.cancel")}
         </button>
         <button type="submit" className="gh-btn active" disabled={mutation.isPending}>

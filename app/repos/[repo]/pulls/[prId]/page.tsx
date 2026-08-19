@@ -3,6 +3,7 @@
 import { use, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { WorkerPoolContextProvider } from "@pierre/diffs/react";
 import { useQuery } from "@tanstack/react-query";
 import { fetchDifferences, fetchComments, fetchPrCommits } from "@/src/client/api";
 import { PrHeader } from "@/src/client/PrHeader";
@@ -15,6 +16,12 @@ import { useSystemTheme } from "@/src/client/useSystemTheme";
 import { useT } from "@/src/client/i18n/useT";
 import { apiErrorMessage } from "@/src/client/i18n/errors";
 import type { DiffMode } from "@/src/client/GitHubDiff";
+
+function pierreWorkerFactory(): Worker {
+  return new Worker(new URL("@pierre/diffs/worker/worker.js", import.meta.url), {
+    type: "module",
+  });
+}
 
 export default function PrDetailPage({
   params,
@@ -64,30 +71,35 @@ export default function PrDetailPage({
         </div>
       ) : null}
       <PrTabBar activeTab={tab} counts={counts} />
-      {tab === "conversation" ? <ConversationTab repo={repo} prId={prId} /> : null}
-      {tab === "commits" ? (
-        <CommitsTab
-          repo={repo}
-          prId={prId}
-          selectedCommit={selectedCommit}
-          theme={theme}
-          mode={mode}
-          setMode={setMode}
-          collapsed={collapsed}
-          setCollapsed={setCollapsed}
-        />
-      ) : null}
-      {tab === "files" ? (
-        <FilesChangedTab
-          repo={repo}
-          prId={prId}
-          theme={theme}
-          mode={mode}
-          setMode={setMode}
-          collapsed={collapsed}
-          setCollapsed={setCollapsed}
-        />
-      ) : null}
+      <WorkerPoolContextProvider
+        poolOptions={{ workerFactory: pierreWorkerFactory }}
+        highlighterOptions={{}}
+      >
+        {tab === "conversation" ? <ConversationTab repo={repo} prId={prId} /> : null}
+        {tab === "commits" ? (
+          <CommitsTab
+            repo={repo}
+            prId={prId}
+            selectedCommit={selectedCommit}
+            theme={theme}
+            mode={mode}
+            setMode={setMode}
+            collapsed={collapsed}
+            setCollapsed={setCollapsed}
+          />
+        ) : null}
+        {tab === "files" ? (
+          <FilesChangedTab
+            repo={repo}
+            prId={prId}
+            theme={theme}
+            mode={mode}
+            setMode={setMode}
+            collapsed={collapsed}
+            setCollapsed={setCollapsed}
+          />
+        ) : null}
+      </WorkerPoolContextProvider>
     </main>
   );
 }

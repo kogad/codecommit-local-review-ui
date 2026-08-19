@@ -2,6 +2,10 @@ import { describe, it, expect, beforeEach } from "vitest";
 import { mockClient } from "aws-sdk-client-mock";
 import {
   CodeCommitClient,
+  CreatePullRequestCommand,
+  GetFolderCommand,
+  GetRepositoryCommand,
+  ListBranchesCommand,
   ListRepositoriesCommand,
   ListPullRequestsCommand,
   GetPullRequestCommand,
@@ -61,6 +65,36 @@ describe("GET /api/repos", () => {
   });
 });
 
+describe("repository browsing routes", () => {
+  it("GET /repos/:repo は詳細とブランチを返す", async () => {
+    ccMock.on(GetRepositoryCommand).resolves({
+      repositoryMetadata: { repositoryName: "repo-a", defaultBranch: "main" },
+    });
+    ccMock.on(ListBranchesCommand).resolves({ branches: ["main", "feature"] });
+
+    const res = await app.request("/api/repos/repo-a");
+
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({
+      repository: { repositoryName: "repo-a", defaultBranch: "main" },
+      branches: ["main", "feature"],
+    });
+  });
+
+  it("GET /repos/:repo/tree は ref 必須", async () => {
+    const res = await app.request("/api/repos/repo-a/tree");
+    expect(res.status).toBe(400);
+    expect((await res.json()).code).toBe("VALIDATION");
+  });
+
+  it("GET /repos/:repo/tree はフォルダ内容を返す", async () => {
+    ccMock.on(GetFolderCommand).resolves({ commitId: "c1", folderPath: "/", files: [] });
+    const res = await app.request("/api/repos/repo-a/tree?ref=main&path=%2F");
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ path: "/", commitId: "c1", entries: [] });
+  });
+});
+
 describe("GET /api/repos/:repo/pulls", () => {
   it("PR一覧を JSON で返す", async () => {
     ccMock.on(ListPullRequestsCommand).resolves({ pullRequestIds: ["1"] });
@@ -102,6 +136,39 @@ describe("GET /api/repos/:repo/pulls", () => {
   });
 });
 
+describe("POST /api/repos/:repo/pulls", () => {
+  it("PR を作成して 201 を返す", async () => {
+    ccMock.on(CreatePullRequestCommand).resolves({
+      pullRequest: { pullRequestId: "8", title: "New PR", pullRequestStatus: "OPEN" },
+    });
+    const res = await app.request("/api/repos/repo-a/pulls", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        title: "New PR",
+        sourceReference: "feature",
+        destinationReference: "main",
+      }),
+    });
+    expect(res.status).toBe(201);
+    expect((await res.json()).pullRequest.pullRequestId).toBe("8");
+  });
+
+  it("同じブランチ同士は 400 VALIDATION", async () => {
+    const res = await app.request("/api/repos/repo-a/pulls", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        title: "New PR",
+        sourceReference: "main",
+        destinationReference: "main",
+      }),
+    });
+    expect(res.status).toBe(400);
+    expect((await res.json()).code).toBe("VALIDATION");
+  });
+});
+
 describe("GET /api/repos/:repo/pulls/:prId", () => {
   it("PR 詳細を JSON で返す", async () => {
     ccMock.on(GetPullRequestCommand).resolves({
@@ -119,7 +186,9 @@ describe("GET /api/repos/:repo/pulls/:prId", () => {
 describe("GET /api/repos/:repo/pulls/:prId/differences", () => {
   it("commit 対と変更ファイル一覧を返す", async () => {
     ccMock.on(GetPullRequestCommand).resolves({
-      pullRequest: { pullRequestTargets: [{ destinationCommit: "d", sourceCommit: "s" }] },
+      pullRequest: {
+        pullRequestTargets: [{ destinationCommit: "d", mergeBase: "base", sourceCommit: "s" }],
+      },
     });
     ccMock.on(GetDifferencesCommand).resolves({
       differences: [
@@ -135,7 +204,8 @@ describe("GET /api/repos/:repo/pulls/:prId/differences", () => {
 
     expect(res.status).toBe(200);
     const body = await res.json();
-    expect(body.beforeCommit).toBe("d");
+    expect(body.beforeCommit).toBe("base");
+    expect(body.commentBeforeCommit).toBe("d");
     expect(body.afterCommit).toBe("s");
     expect(body.files[0].path).toBe("README.md");
   });
@@ -156,6 +226,20 @@ describe("GET /api/repos/:repo/pulls/:prId/file", () => {
 
   it("path か commit が無ければ 400", async () => {
     const res = await app.request("/api/repos/repo-a/pulls/1/file?path=README.md");
+    expect(res.status).toBe(400);
+  });
+});
+
+describe("GET /api/repos/:repo/file", () => {
+  it("ref と path を指定してコード閲覧用の内容を返す", async () => {
+    ccMock.on(GetFileCommand).resolves({ fileContent: new TextEncoder().encode("hello\n") });
+    const res = await app.request("/api/repos/repo-a/file?ref=main&path=%2FREADME.md");
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ kind: "text", path: "/README.md", content: "hello\n" });
+  });
+
+  it("ref か path が無ければ 400", async () => {
+    const res = await app.request("/api/repos/repo-a/file?ref=main");
     expect(res.status).toBe(400);
   });
 });
@@ -293,6 +377,27 @@ describe("commit-level diff routes", () => {
   it("GET /repos/:repo/diff は after 欠落で 400", async () => {
     const res = await app.request("/api/repos/repo-a/diff?before=p1");
     expect(res.status).toBe(400);
+  });
+
+  it("GET /repos/:repo/compare は merge-base から source の差分を返す", async () => {
+    ccMock.on(GetMergeOptionsCommand).resolves({
+      mergeOptions: ["THREE_WAY_MERGE"],
+      baseCommitId: "base1",
+      sourceCommitId: "source1",
+      destinationCommitId: "destination1",
+    });
+    ccMock.on(GetDifferencesCommand).resolves({
+      differences: [{ afterBlob: { path: "new.ts" }, changeType: "A" }],
+    });
+
+    const res = await app.request("/api/repos/repo-a/compare?destination=main&source=feature");
+
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({ beforeCommit: "base1", afterCommit: "source1" });
+    expect(ccMock.commandCalls(GetDifferencesCommand)[0].args[0].input).toMatchObject({
+      beforeCommitSpecifier: "base1",
+      afterCommitSpecifier: "source1",
+    });
   });
 });
 

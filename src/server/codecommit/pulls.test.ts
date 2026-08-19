@@ -2,10 +2,11 @@ import { describe, it, expect, beforeEach } from "vitest";
 import { mockClient } from "aws-sdk-client-mock";
 import {
   CodeCommitClient,
+  CreatePullRequestCommand,
   ListPullRequestsCommand,
   GetPullRequestCommand,
 } from "@aws-sdk/client-codecommit";
-import { listPullRequests, getPullRequest } from "./pulls";
+import { createPullRequest, listPullRequests, getPullRequest } from "./pulls";
 
 const ccMock = mockClient(CodeCommitClient);
 
@@ -122,5 +123,38 @@ describe("getPullRequest", () => {
     });
     const summary = await getPullRequest(new CodeCommitClient({}), "9");
     expect(summary.isMerged).toBe(true);
+  });
+});
+
+describe("createPullRequest", () => {
+  it("同一リポジトリ内の2ブランチから PR を作成する", async () => {
+    ccMock.on(CreatePullRequestCommand).resolves({
+      pullRequest: {
+        pullRequestId: "42",
+        title: "Add search",
+        pullRequestStatus: "OPEN",
+        pullRequestTargets: [{ sourceReference: "feature", destinationReference: "main" }],
+      },
+    });
+
+    const result = await createPullRequest(new CodeCommitClient({}), {
+      repositoryName: "repo-a",
+      title: "Add search",
+      description: "Details",
+      sourceReference: "feature",
+      destinationReference: "main",
+    });
+
+    expect(result.pullRequestId).toBe("42");
+    expect(ccMock.commandCalls(CreatePullRequestCommand)[0].args[0].input).toMatchObject({
+      title: "Add search",
+      targets: [
+        {
+          repositoryName: "repo-a",
+          sourceReference: "feature",
+          destinationReference: "main",
+        },
+      ],
+    });
   });
 });
